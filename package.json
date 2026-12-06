@@ -1,0 +1,13 @@
+{
+  "name": "qadam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Qadam — визуальный распорядок дня на казахском и русском для детей с особыми потребностями",
+  "scripts": {
+    "build": "python3 src/build.py",
+    "test": "python3 src/e2e.py"
+  },
+  "devDependencies": {
+    "@twemoji/svg": "15.0.0"
+  }
+}

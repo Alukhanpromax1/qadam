@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qadam — визуальный распорядок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and warm for the child; tidy and factual for the adult
+   IDEA: the laminated picture-card strip on Velcro that specialists print — made smart
+   PICTURE: big rounded pictogram cards; the card's border drains as a timer; routines shown as card strips
+   COLOUR and TYPE: warm paper ground, steady Qadam blue for actions, sunflower for stars, coral only for "help"; Nunito 600–900
+   LAYOUT: one 760px column for adults; full-screen child mode, card and controls side by side when wide */
+:root{color-scheme:light;--bg:#f5f1ea;--card:#fff;--ink:#1d2433;--mut:#5a6375;--line:#e4ddd1;--pri:#3150cf;--on-pri:#fff;--pri-s:#e8ecff;--pri-d:#2238a3;--sun:#ffbf2e;--sun-s:#fff2cc;--help:#cf4632;--help-s:#fde7e2;--teal:#1f7d74;--teal-s:#dcf2ef;--sh:0 1px 0 #e8e1d5,0 10px 26px -14px rgba(70,52,20,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121419;--card:#1c1f27;--ink:#eef0f5;--mut:#a5acba;--line:#2c303b;--pri:#8ea5ff;--on-pri:#0b1230;--pri-s:#222a47;--pri-d:#5c74d6;--sun-s:#3a3119;--help:#ff8c79;--help-s:#3b231f;--teal:#6fd2c7;--teal-s:#16332f;--sh:0 1px 0 #0000,0 10px 26px -14px #000}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121419;--card:#1c1f27;--ink:#eef0f5;--mut:#a5acba;--line:#2c303b;--pri:#8ea5ff;--on-pri:#0b1230;--pri-s:#222a47;--pri-d:#5c74d6;--sun-s:#3a3119;--help:#ff8c79;--help-s:#3b231f;--teal:#6fd2c7;--teal-s:#16332f;--sh:0 1px 0 #0000,0 10px 26px -14px #000}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.ico{display:inline-grid;place-items:center;width:1em;height:1em;line-height:1;position:relative;flex:none}
+.ico svg,.ico img{width:100%;height:100%;display:block}
+.ico img{object-fit:cover;border-radius:16%}
+.ico .bd{position:absolute;right:-.12em;bottom:-.08em;font-size:.34em;min-width:1.35em;height:1.35em;border-radius:99px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;font-weight:900;line-height:1;padding:0 .2em}
+.u{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<style>
+.shell{max-width:760px;margin:0 auto;padding:0 16px 104px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 0;background:var(--bg)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:-.01em;margin-right:auto}
+.logo small{display:block;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:0;line-height:1.1}
+.kidchip{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:15px}
+.kidchip .ico{font-size:28px}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.lang button{border:0;background:none;padding:0 11px;min-height:40px;font-weight:900;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{flex:1;max-width:190px;display:grid;justify-items:center;gap:1px;border:0;background:none;padding:6px 4px;border-radius:14px;font-size:13px;font-weight:800;color:var(--mut);min-height:54px}
+.tabs button .u{width:22px;height:22px}
+.tabs button[aria-current=page]{color:var(--pri);background:var(--pri-s)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;text-align:center;text-decoration:none;line-height:1.2}
+.btn .ico{font-size:22px}
+.btn.pri{background:var(--pri);color:var(--on-pri);border-color:transparent}
+.btn.ghost{background:none;border-color:transparent}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn.wide{width:100%}
+.btn.danger{color:var(--help)}
+.btn[disabled]{opacity:.45;cursor:default}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0}
+.ib[disabled]{opacity:.35;cursor:default}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}
+.sec-h h2{font-size:22px;font-weight:900}
+.note{color:var(--mut);font-size:13px;margin:18px 4px}
+.empty{color:var(--mut);text-align:center;padding:22px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh)}
+.hide-s{display:inline}
+@media (max-width:420px){.hide-s{display:none}.logo small{display:none}}
+</style>
+<div class="shell" id="app"><header class="top"><div class="logo">Qadam</div></header><p class="empty">…</p></div>
+
+<style>
+.intro{padding:18px;margin-top:6px}
+.intro-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.intro h2{font-size:20px;font-weight:900}
+.how{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.how li{display:grid;gap:6px;align-content:start;font-size:14.5px;line-height:1.4;color:var(--mut)}
+.how b{width:30px;height:30px;border-radius:10px;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;font-weight:900}
+.try{margin:16px 0 10px;font-weight:800}
+.try-row{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:600px){.how{grid-template-columns:1fr}.how li{grid-template-columns:30px 1fr;align-items:center;gap:10px}}
+.tipbar{width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--sun-s);border:1px solid rgba(255,191,46,.55);text-align:left}
+.tipbar .ico{font-size:30px}
+.tipbar .tx{flex:1;display:grid}
+.tipbar b{font-weight:900;font-size:17px}
+.tipbar small{color:var(--mut);font-size:14px}
+.rlist{display:grid;gap:14px}
+.rcard{padding:16px;display:grid;gap:12px}
+.rhead{display:flex;align-items:center;gap:12px}
+.rhead>.ico{font-size:44px}
+.rname{font-size:22px;font-weight:900}
+.rmeta{color:var(--mut);font-size:14px}
+.strip{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);list-style:none;margin:0;display:flex;gap:8px;overflow-x:auto;padding:10px;border-radius:16px;background:var(--bg);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip li{flex:none;width:58px;height:58px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-size:36px;box-shadow:0 1px 0 var(--line);position:relative}
+.strip li.rw{background:var(--sun-s)}
+.strip li .sb{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.strip .sep{width:auto;background:none;box-shadow:none;font-size:20px;color:var(--mut);padding:0 2px}
+@media (max-width:520px){.strip{gap:6px;padding:8px}.strip li{width:46px;height:46px;font-size:29px;border-radius:12px}}
+.ract{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{margin-right:auto;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.rbtns{display:flex;gap:8px;margin-left:auto}
+@media (max-width:520px){.rbtns{width:100%}.rbtns .btn.pri{flex:1}}
+.status.ok{color:var(--teal);font-weight:800}
+</style>
+
+<style>
+.ed-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px}
+.fld{display:grid;gap:6px;margin:0 0 16px}
+.fld>span{font-size:14px;font-weight:800;color:var(--mut)}
+.fld input,.fld textarea,.search{width:100%;min-height:50px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:700}
+.fld textarea{min-height:140px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.ed h3{font-size:18px;font-weight:900;margin:6px 0 10px}
+.erows{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.erow{display:grid;grid-template-columns:28px 52px minmax(0,1fr) auto;grid-template-areas:"n i m t" "n i m a";align-items:center;gap:4px 12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.en{grid-area:n;font-weight:900;color:var(--mut);text-align:center}
+.erow>.ico{grid-area:i;font-size:48px}
+.em{grid-area:m;display:grid}
+.em b{font-weight:900;font-size:17px;line-height:1.2}
+.em small{display:flex;align-items:center;gap:4px;color:var(--pri);font-weight:800;font-size:13px}
+.em small .u{width:14px;height:14px}
+.emin{grid-area:t;display:flex;align-items:center;gap:4px;justify-self:end}
+.emin button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:900;font-size:18px;padding:0}
+.emin span{min-width:56px;text-align:center;font-weight:800;font-size:14px;white-space:nowrap}
+.eact{grid-area:a;display:flex;gap:6px;justify-self:end}
+.eact .ib{width:36px;height:36px;border-radius:10px}
+.eact .u{width:18px;height:18px}
+@media (max-width:520px){.erow{grid-template-columns:22px 44px minmax(0,1fr);grid-template-areas:"n i m" "t t a"}.erow>.ico{font-size:40px}.emin{justify-self:start}}
+.rwbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;margin:18px 0;background:var(--sun-s);border-radius:18px}
+.rwbox>span{font-weight:800;color:var(--mut);font-size:14px;width:100%}
+.rwv{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:18px;font-weight:900}
+.rwv .ico{font-size:40px}
+</style>
+
+<style>
+.pt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.pt-h h2{font-size:22px;font-weight:900}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px}
+.chip .ico{font-size:22px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{padding:14px;display:grid;gap:2px;align-content:start}
+.kpi small{color:var(--mut);font-weight:800;font-size:13px;line-height:1.25}
+.kpi b{font-size:clamp(26px,6vw,36px);font-weight:900;line-height:1.1;white-space:nowrap}
+.kpi i{font-style:normal;font-size:13px;color:var(--mut);font-weight:700;line-height:1.3}
+.kpi i.up{color:var(--teal);font-weight:900}
+.kpi i.dn{color:var(--help);font-weight:900}
+.panel{padding:16px;margin:0 0 14px}
+.panel h3{font-size:18px;font-weight:900}
+.panel>p.sub{margin:2px 0 12px;color:var(--mut);font-size:14px}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:190px;align-items:end;padding-top:26px}
+.bar{height:100%;display:grid;grid-template-rows:1fr auto;gap:6px;position:relative}
+.bar .col{align-self:end;height:var(--h);min-height:4px;border-radius:8px 8px 4px 4px;background:var(--pri);position:relative}
+.bar .col em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:900;color:var(--mut);padding-bottom:2px;white-space:nowrap}
+.bar.none .col{background:none;border:2px dashed var(--line);height:12px}
+.bar.part .col{background:repeating-linear-gradient(135deg,var(--pri) 0 6px,var(--pri-d) 6px 9px)}
+.bar span{font-size:12px;text-align:center;color:var(--mut);font-weight:800}
+.bar.today span{color:var(--ink)}
+.bar .mk{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:18px;z-index:1}
+@media (max-width:520px){.bars.d14 .bar .col em{display:none}.bars.d14 .bar span{font-size:10px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+.legend .ico{font-size:16px}
+.tips{display:grid;gap:12px}
+.tip{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px;border-radius:18px;background:var(--bg)}
+.tip>.ico{font-size:30px;width:48px;height:48px;border-radius:14px;background:var(--card);padding:9px;box-sizing:border-box}
+.tip h4{margin:0;font-size:17px;font-weight:900;line-height:1.25}
+.tip p{margin:4px 0 10px;font-size:14.5px;color:var(--mut);line-height:1.45}
+.tip .row{display:flex;gap:8px;flex-wrap:wrap}
+.srows{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px}
+.srow>.ico{font-size:34px}
+.srow b{font-weight:800;font-size:15px;line-height:1.2}
+.meter{display:grid;gap:3px;font-size:12px;color:var(--mut);font-weight:800}
+.meter i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--pri));border-radius:99px}
+.meter.warn{color:var(--help)}
+@media (max-width:520px){.srow{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);}.srow b{grid-column:2/4}.srow>.ico{grid-row:span 2}}
+.needrow{display:flex;gap:10px;flex-wrap:wrap}
+.nchip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--bg);font-weight:800}
+.nchip .ico{font-size:26px}
+.nchip small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.hist time{flex:none;color:var(--mut);font-weight:800;font-size:13px;min-width:44px}
+.hist em{font-style:normal;color:var(--teal);font-weight:900;white-space:nowrap}
+.repbtn{display:flex;gap:12px;align-items:center;padding:16px;width:100%;text-align:left;border-radius:20px;border:0;background:var(--ink);color:var(--bg)}
+.repbtn .ico{font-size:34px}
+.repbtn .tx{display:grid;flex:1}
+.repbtn b{font-size:17px;font-weight:900}
+.repbtn small{opacity:.8;font-size:13.5px}
+</style>
+
+<style>
+.sets{display:grid;gap:14px;margin-top:8px}
+.sgrp{padding:6px 16px}
+.sgrp h3{font-size:14px;font-weight:900;color:var(--mut);margin:12px 0 4px}
+.srow2{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sgrp h3+.srow2,.sgrp h3+.fld{border-top:0}
+.srow2 .tx{flex:1;display:grid}
+.srow2 .tx small{color:var(--mut);font-size:13.5px;line-height:1.4}
+.sw{width:56px;height:34px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--pri)}
+.sw[aria-checked=true]::after{transform:translateX(22px)}
+.avs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.avs button{width:48px;height:48px;border-radius:14px;border:2px solid transparent;background:var(--bg);font-size:32px;display:grid;place-items:center;padding:0}
+.avs button[aria-pressed=true]{border-color:var(--pri);background:var(--pri-s)}
+.prose{font-size:14.5px;color:var(--mut);line-height:1.5;margin:8px 0}
+.btncol{display:grid;gap:8px;padding:8px 0 12px}
+.warnbox{padding:10px 12px;border-radius:12px;background:var(--help-s);color:var(--help);font-weight:800;font-size:14px}
+</style>
+
+<style>
+.sum{display:grid;gap:14px;margin-top:8px}
+.sum-h{display:flex;align-items:center;gap:14px;padding:16px}
+.sum-h>.ico{font-size:52px}
+.sum-h h2{font-size:22px;font-weight:900}
+.sum-h p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.slist{list-style:none;margin:0;padding:0 16px 8px;display:grid}
+.slist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.slist li:first-child{border-top:0}
+.slist .ico{font-size:32px}
+.slist .r{text-align:right;font-size:13px;color:var(--mut);font-weight:800;white-space:nowrap}
+.slist .r b{display:block;color:var(--ink);font-size:15px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:900;background:var(--help-s);color:var(--help)}
+.tag.ok{background:var(--teal-s);color:var(--teal)}
+.tag.sk{background:var(--line);color:var(--mut)}
+</style>
+
+<style>
+.sheet-back{position:fixed;inset:0;z-index:40;background:rgba(12,14,22,.5);display:grid;align-items:end;justify-items:center;animation:fade .15s ease-out}
+.sheet{width:min(100%,660px);max-height:90vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@media (min-width:700px){.sheet-back{align-items:center}.sheet{border-radius:24px;padding-bottom:20px}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:.6}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sh-h h2{font-size:20px;font-weight:900}
+.sheet .hint{color:var(--mut);font-size:14.5px;margin:0 0 14px;line-height:1.45}
+.sheet .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px;padding:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:14px}
+.gcard{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:800;line-height:1.2;text-align:center;min-height:104px}
+.gcard .ico{font-size:46px}
+.tpls{display:grid;gap:10px}
+.tplb{display:grid;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);text-align:left}
+.tplb b{font-size:17px;font-weight:900;display:flex;align-items:center;gap:10px}
+.tplb b .ico{font-size:30px}
+.tplb .mini{display:flex;gap:6px;flex-wrap:wrap;font-size:26px}
+.emogrid{display:flex;flex-wrap:wrap;gap:8px}
+.eb{width:52px;height:52px;border-radius:14px;border:2px solid transparent;background:var(--bg);font-size:32px;display:grid;place-items:center;padding:0}
+.eb[aria-pressed=true]{border-color:var(--pri);background:var(--pri-s)}
+.pv{display:flex;align-items:center;gap:12px;margin:12px 0}
+.pv img{width:84px;height:84px;object-fit:cover;border-radius:16px}
+.photo{margin:12px 0;cursor:pointer}
+.amenu{display:grid;gap:8px}
+.amenu .btn{justify-content:flex-start;min-height:56px;font-size:17px}
+.rep{white-space:pre-wrap;font:600 14px/1.55 Nunito,system-ui,sans-serif;background:var(--bg);border-radius:14px;padding:14px;margin:0 0 12px;max-height:46vh;overflow:auto;user-select:text}
+.dlg p{font-size:17px;margin:4px 0 18px}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,520px);text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+body.kidmode #toast{top:calc(74px + env(safe-area-inset-top));bottom:auto}
+</style>
+
+<style>
+.kid{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.kwrap{min-height:100%;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+.calm .kwrap{filter:saturate(.55)}
+.ktop{display:flex;align-items:center;gap:10px}
+.lock{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;flex:none;touch-action:none;-webkit-touch-callout:none}
+.lock .u{width:20px;height:20px;color:var(--mut)}
+.hring{position:absolute;inset:-4px;width:56px;height:56px;transform:rotate(-90deg);pointer-events:none;opacity:0}
+.holding .hring{opacity:1}
+.hring circle{fill:none;stroke:var(--pri);stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100}
+.holding .hring circle{stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
+.lockhint{font-size:12px;color:var(--mut);font-weight:800;line-height:1.15;max-width:88px}
+.kstrip{list-style:none;margin:0;padding:4px;flex:1;display:flex;gap:6px;justify-content:center;overflow:hidden}
+.kstrip li{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:26px;opacity:.5;position:relative;flex:none}
+.kstrip li.done{opacity:1;background:var(--sun-s)}
+.kstrip li.done::after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.kstrip li.now{opacity:1;box-shadow:0 0 0 3px var(--pri)}
+@media (max-width:520px){.kstrip li{width:30px;height:30px;font-size:20px;border-radius:9px}.lockhint{display:none}}
+.stars{display:flex;align-items:center;gap:6px;font-weight:900;font-size:22px;padding:0 6px;flex:none}
+.stars .ico{font-size:28px}
+.stars.pop{animation:pop .45s ease-out}
+@keyframes pop{40%{transform:scale(1.35)}}
+.kmain{display:grid;gap:14px;align-content:center;justify-items:center}
+@media (min-width:760px) and (min-aspect-ratio:1/1){.kmain{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);align-items:center;gap:28px;max-width:1180px;margin:0 auto;width:100%}}
+.know{display:grid;justify-items:center;gap:8px;text-align:center;width:100%}
+.ksub{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--mut);font-size:16px}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--teal)}
+.dots i.c{background:var(--pri);transform:scale(1.25)}
+.bigcard{position:relative;width:min(66vw,38vh,440px);aspect-ratio:1;border-radius:22%;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;padding:0}
+@supports (height:1dvh){.bigcard{width:min(66vw,38dvh,440px)}}
+.bigcard>.ico{font-size:min(44vw,25vh,290px)}
+@supports (height:1dvh){.bigcard>.ico{font-size:min(44vw,25dvh,290px)}}
+.tring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tring path{fill:none;stroke-width:3.4}
+.tring .trk{stroke:var(--line)}
+.tring .tfill{stroke:var(--pri);stroke-linecap:round;transition:stroke-dasharray .25s linear}
+.bigcard.over .tring .trk{stroke:var(--sun);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.bigcard.flip{animation:flip .35s ease-out}
+@keyframes flip{from{transform:scale(.92);opacity:.4}}
+.klabel{font-size:clamp(28px,5.2vw,46px);font-weight:900;line-height:1.08}
+.ktime{font-size:15px;font-weight:800;color:var(--mut);min-height:22px}
+.side{display:grid;gap:12px;width:min(100%,480px)}
+.kdone{min-height:86px;border-radius:26px;font-size:30px;font-weight:900;background:var(--pri);color:var(--on-pri);border:0;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 6px 0 var(--pri-d)}
+.kdone:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pri-d)}
+.kdone .u{width:38px;height:38px;stroke-width:3}
+.then{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:17px}
+.then .tl{color:var(--mut);font-size:14px;font-weight:800}
+.then .ico{font-size:40px}
+.needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.need{display:grid;justify-items:center;align-content:center;gap:4px;padding:8px 4px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:900;min-height:86px;line-height:1.15}
+.need .ico{font-size:38px}
+.need.help{border-color:var(--help);background:var(--help-s)}
+.need.break{border-color:var(--teal);background:var(--teal-s)}
+.ov{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
+.ovin{display:grid;justify-items:center;gap:14px;max-width:560px}
+.ovin>.ico{font-size:min(46vw,220px)}
+.ovin h2{font-size:clamp(28px,6vw,44px);font-weight:900}
+.ovin p{margin:0;color:var(--mut);font-weight:800}
+.ov.help{background:var(--help-s)}
+.ov.break{background:var(--teal-s)}
+.breath{width:min(60vw,240px);aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;animation:breath 8s ease-in-out infinite;box-shadow:var(--sh)}
+.breath .ico{font-size:96px}
+@keyframes breath{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+.bcount{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.reward{grid-template-rows:none;grid-auto-rows:auto;align-content:center;justify-items:center;text-align:center;gap:14px;position:relative;overflow:hidden}
+.reward h1{font-size:clamp(32px,7vw,56px);font-weight:900}
+.reward .who{font-size:22px;font-weight:900;color:var(--mut)}
+.rstars{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:38px;max-width:520px}
+.rbig{display:grid;justify-items:center;gap:8px;padding:22px 30px;border-radius:30px;background:var(--sun-s)}
+.rbig .ico{font-size:min(40vw,170px)}
+.rbig b{font-size:26px;font-weight:900}
+.rnow{margin:0;font-weight:900;color:var(--mut);font-size:18px}
+.holdbtn{position:relative;margin-top:8px;touch-action:none;-webkit-touch-callout:none}
+.holdbtn .hbar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--pri);border-radius:4px}
+.holding .hbar{width:100%;transition:width .9s linear}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (min-width:760px) and (min-aspect-ratio:1/1){.bigcard{width:min(40vw,54vh,470px)}.bigcard>.ico{font-size:min(26vw,35vh,310px)}}
+@media (max-height:700px){.kdone{min-height:66px;font-size:26px;border-radius:22px}.need{min-height:70px}.need .ico{font-size:30px}.then{padding:5px 12px}.then .ico{font-size:30px}.klabel{font-size:28px}.ktime{min-height:18px;font-size:14px}.kmain,.side{gap:10px}}
+</style>
+<div class="kid" id="kid" hidden></div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">Qadam работает с включённым JavaScript.</p></noscript>
+
+<script>
+{
+'use strict';
+const C = __CONTENT__;
+const ICONS = __ICONS__;
+const AUD = new Set(__AUDIO__);
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const todayKey = () => ymd(new Date());
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+const ddmm = key => key.slice(8, 10) + '.' + key.slice(5, 7);
+const fmtMS = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+const SUB = {};
+for (const [p, arr] of Object.entries(C.subs)) for (const s of arr) SUB[s.id] = Object.assign({ parent: p }, s);
+const NEED = {}; for (const n of C.needs) NEED[n.id] = n;
+
+const TPL = {
+  morning: { kk: 'Таңғы тәртіп', ru: 'Утро', e: '🌅', steps: [['toilet', 2], ['hands', 2], ['teeth', 3], ['dress', 3], ['breakfast', 15], ['shoes', 2]], reward: 'cartoon' },
+  evening: { kk: 'Кешкі тәртіп', ru: 'Вечер', e: '🌙', steps: [['bath', 10], ['teeth', 3], ['story', 10], ['sleep', 1]], reward: 'hug' },
+  kinder: { kk: 'Балабақшаға дайындық', ru: 'Сборы в садик', e: '🎒', steps: [['toilet', 2], ['dress', 4], ['backpack', 3], ['jacket', 2], ['shoes', 2], ['kinder', 10]], reward: 'star' },
+  doctor: { kk: 'Дәрігерге бару', ru: 'Поход к врачу', e: '🩺', steps: [['jacket', 2], ['car', 15], ['wait', 10], ['doctor', 15], ['homeback', 15]], reward: 'star' },
+  empty: { kk: 'Жаңа тәртіп', ru: 'Новый распорядок', e: '✨', steps: [], reward: 'star' }
+};
+
+/* ---------- words ---------- */
+const T = {
+ru: {
+  tag: 'шаг за шагом', tabHome: 'Распорядки', tabProg: 'Прогресс', tabSet: 'Настройки', language: 'Язык',
+  introT: 'Как работает Qadam', intro1: 'Взрослый за минуту собирает распорядок из карточек.',
+  intro2: 'Ребёнок проходит шаги: картинка, голос на казахском или русском, таймер, кнопки «Помощь» и «Перерыв».',
+  intro3: 'Приложение замечает, где трудно, и подсказывает, как упростить шаг. Отчёт можно отправить специалисту.',
+  introTry: 'Попробуйте за 2 минуты: примените подсказку в «Прогрессе», затем запустите «Утро» как ребёнок.',
+  try1: 'Подсказки', try2: 'Запустить «Утро»', hide: 'Скрыть',
+  tipsNew: 'Новые подсказки: {n}', tipsNewSub: 'Приложение заметило, где ребёнку трудно',
+  sampleNote: 'Демо-данные: вымышленный ребёнок и история за 2 недели.',
+  newR: 'Новый', start: 'Начать', edit: 'Изменить', doneToday: 'Сегодня выполнено', notToday: 'Сегодня ещё не начинали',
+  steps: ['шаг', 'шага', 'шагов'], smallSteps: ['маленький шаг', 'маленьких шага', 'маленьких шагов'], min: 'мин',
+  emptyAll: 'Распорядков пока нет. Создайте первый — например, утренний.',
+  chooseT: 'С чего начнём?', tplHint: 'Шаблон потом можно изменить: добавить, убрать или поменять шаги.',
+  back: 'Назад', title: 'Название', stepsH: 'Шаги', addStep: 'Добавить шаг', reward: 'Награда в конце', change: 'Изменить',
+  delR: 'Удалить распорядок', confirmDel: 'Удалить «{name}»? История выполнения тоже удалится.', cancel: 'Отмена', del: 'Удалить',
+  up: 'Выше', down: 'Ниже', rm: 'Убрать шаг', split: 'Разбить на маленькие шаги', merge: 'Объединить обратно',
+  pickCard: 'Выберите карточку', pickReward: 'Награда в конце', search: 'Поиск', nothing: 'Ничего не нашлось',
+  custom: 'Своя карточка', customHint: 'Подпишите шаг и выберите картинку или сфотографируйте предмет — например, его зубную щётку. Не фотографируйте самого ребёнка.',
+  label: 'Подпись', picture: 'Картинка', photo: 'Фото предмета', rmPhoto: 'Убрать фото', add: 'Добавить',
+  emptySteps: 'Пока нет шагов. Добавьте первый.', needSteps: 'Сначала добавьте хотя бы один шаг', needLabel: 'Напишите подпись',
+  then: 'Затем', done: 'Готово', holdAdult: 'Меню взрослого: удерживайте', holdShort: 'Взрослым: удерживайте',
+  holdHint: 'Чтобы открыть меню взрослого, удерживайте кнопку 1 секунду', timeUp: 'Не торопись', holdBtn: 'Удерживайте кнопку 1 секунду',
+  helpAdult: 'Взрослый: помогите и нажмите кнопку', helped: 'Помощь оказана — продолжаем', backStep: 'Вернуться к шагу',
+  inhale: 'Вдох…', exhale: 'Выдох…', cont: 'Продолжить', adultMenu: 'Меню взрослого', skip: 'Пропустить шаг', prev: 'Вернуться на шаг назад',
+  voiceOn: 'Голос: включён', voiceOff: 'Голос: выключен', finish: 'Завершить и выйти',
+  rewardT: 'Ура! Всё готово!', rewardNow: 'А теперь — награда:', forAdults: 'Итоги для взрослого', stars: 'Звёзд: {n}',
+  sumT: 'Итоги', dur: 'Время', noHelp: 'Без помощи', helpReq: 'Просьбы о помощи', breaks: 'Перерывы', skipped: 'пропущен',
+  withHelp: 'с помощью', alone: 'без помощи', toProg: 'Смотреть прогресс', toHome: 'На главную', saved: 'Результат сохранён на этом устройстве.',
+  progT: 'Прогресс', d7: '7 дней', d14: '14 дней', kDone: 'Завершено', kDoneOf: 'из {n} {w}', runs: ['запуска', 'запусков', 'запусков'], kInd: 'Шаги без помощи',
+  kTime: 'Среднее время', pp: 'п.п.', vsPrev: 'к прошлым {n} дням', plan: 'план {n} мин', chartT: 'Самостоятельность по дням',
+  chartN: 'Доля шагов, которые ребёнок сделал без помощи', lgPart: 'распорядок не закончен', lgChange: 'изменение в распорядке',
+  noData: 'За этот период данных нет', tipsT: 'Подсказки', apply: 'Применить', notNow: 'Не сейчас',
+  noTips: 'Новых подсказок нет — всё идёт по плану.', stepsT: 'По шагам', tCol: 'время', hCol: 'помощь',
+  needsT: 'Просьбы ребёнка', mostAt: 'чаще: {s}', histT: 'Что меняли', noHist: 'Изменений пока не было', effect: 'помощь {b} → {a}',
+  repBtn: 'Отчёт для специалиста', repHint: 'Скопируйте и отправьте логопеду, дефектологу или психологу перед встречей.',
+  copy: 'Скопировать', copied: 'Скопировано', copyFail: 'Не получилось скопировать — выделите текст и скопируйте вручную', close: 'Закрыть',
+  splitT: 'Разбить «{s}» на {n} {w}', splitW: 'Помощь понадобилась в {a} из {b} последних раз. Короткие шаги с картинками проще выполнить самому. Метод — анализ задачи (доказательная практика, NCAEP 2020).',
+  mergeT: '«{s}»: объединить маленькие шаги обратно', mergeW: '{a} раз подряд без помощи и вовремя. Навык освоен — можно убрать лишние подсказки, чтобы ребёнок стал ещё самостоятельнее.',
+  timeT: 'Увеличить время на «{s}» до {n} мин', timeW: 'В среднем шаг занимает {avg} мин вместо {plan}. Реалистичный таймер снижает спешку и тревогу.',
+  breakT: 'Добавить перерыв перед «{s}»', breakW: 'На этом шаге ребёнок просил перерыв в {a} из {b} последних раз.',
+  photoT: '«{s}»: добавить фото предмета или разбить шаг', photoW: 'Помощь понадобилась в {a} из {b} последних раз. Фото настоящего предмета помогает понять задачу.',
+  applied: 'Готово — распорядок обновлён', later: 'Хорошо, напомним позже',
+  chSplit: '«{s}» разбит на {n} {w}', chMerge: '«{s}»: шаги объединены', chTime: '«{s}»: время {from} → {to} мин', chBreak: 'Перерыв перед «{s}»',
+  setChild: 'Ребёнок', nameL: 'Имя или псевдоним', nameH: 'Настоящее имя не обязательно.', avatar: 'Аватар',
+  setComfort: 'Комфорт', calm: 'Спокойный режим', calmH: 'Приглушённые цвета, без анимаций и конфетти — для тех, кто чувствителен к яркому и движению.',
+  voice: 'Голосовые подсказки', voiceH: 'Казахский и русский голос', slow: 'Говорить медленнее', timer: 'Показывать таймер', timerH: 'Рамка карточки убывает — без звонков и спешки',
+  setData: 'Данные и безопасность', dataWhere: 'Все данные хранятся только на этом устройстве. Приложение не спрашивает настоящее имя, диагноз или фото ребёнка и ничего не отправляет на сервер.',
+  storageOff: 'Этот браузер не сохраняет данные: после закрытия страницы изменения пропадут.',
+  backup: 'Скопировать резервную копию', restore: 'Восстановить из копии', restoreH: 'Вставьте сюда текст резервной копии', restoreBtn: 'Восстановить',
+  restoreOk: 'Данные восстановлены', restoreBad: 'Это не похоже на копию Qadam', resetDemo: 'Вернуть демо-данные', resetDone: 'Демо-данные вернулись',
+  wipe: 'Удалить все данные', wipeQ: 'Удалить все распорядки и историю с этого устройства?', wiped: 'Данные удалены',
+  setAbout: 'О Qadam', disclaimer: 'Qadam не ставит диагнозов, не назначает лечение и не заменяет специалиста. Подсказки основаны на наблюдениях в приложении и доказательных методах визуальной поддержки.',
+  evidence: 'Методы: визуальная поддержка, анализ задачи, подкрепление — доказательные практики для детей с аутизмом по обзору NCAEP (2020).',
+  credits: 'Картинки: Twemoji (CC-BY 4.0). Казахский голос: ISSAI KazakhTTS (CC-BY 4.0), русский: Piper Dmitri (CC0).',
+  repTitle: 'Qadam — наблюдения дома', repChild: 'Ребёнок: {name} (псевдоним)', repPeriod: 'Период: {a}–{b} ({n} дн.)',
+  repDone: 'завершено {a} из {b}', repInd: 'Шаги без помощи: {p}', repTime: 'Среднее время: {a} мин (план {p} мин)',
+  repHard: 'Чаще нужна помощь: {l}', repSlow: 'Дольше плана: {l}', repCh: 'Изменения:', repNeeds: 'Просьбы ребёнка: {l}',
+  repQ: 'Вопросы к специалисту:', repNote: 'Это записи родителя в приложении Qadam, а не диагноз и не медицинское заключение.', none: 'нет', minOf: '{a} мин вместо {p}'
+},
+kk: {
+  tag: 'қадам-қадаммен', tabHome: 'Тәртіптер', tabProg: 'Прогресс', tabSet: 'Баптаулар', language: 'Тіл',
+  introT: 'Qadam қалай жұмыс істейді', intro1: 'Ересек адам тәртіпті карточкалардан бір минутта құрастырады.',
+  intro2: 'Бала қадамдарды орындайды: сурет, қазақша не орысша дауыс, таймер, «Көмек» және «Үзіліс» батырмалары.',
+  intro3: 'Қосымша қай қадам қиын екенін байқап, оны жеңілдетуді ұсынады. Есепті маманға жіберуге болады.',
+  introTry: '2 минутта байқап көріңіз: «Прогресс» бөлімінде кеңесті қолданыңыз, содан кейін «Таңғы тәртіпті» бала ретінде бастаңыз.',
+  try1: 'Кеңестер', try2: '«Таңғы тәртіпті» бастау', hide: 'Жасыру',
+  tipsNew: 'Жаңа кеңестер: {n}', tipsNewSub: 'Қосымша баланың қай жерде қиналатынын байқады',
+  sampleNote: 'Демо-деректер: ойдан алынған бала және 2 апталық тарих.',
+  newR: 'Жаңа', start: 'Бастау', edit: 'Өзгерту', doneToday: 'Бүгін орындалды', notToday: 'Бүгін әлі басталмады',
+  steps: 'қадам', smallSteps: 'кіші қадам', min: 'мин',
+  emptyAll: 'Әзірге тәртіп жоқ. Алғашқысын құрыңыз — мысалы, таңғы тәртіпті.',
+  chooseT: 'Неден бастаймыз?', tplHint: 'Үлгіні кейін өзгертуге болады: қадам қосу, алып тастау, ауыстыру.',
+  back: 'Артқа', title: 'Атауы', stepsH: 'Қадамдар', addStep: 'Қадам қосу', reward: 'Соңындағы сыйлық', change: 'Ауыстыру',
+  delR: 'Тәртіпті өшіру', confirmDel: '«{name}» өшірілсін бе? Орындау тарихы да өшіріледі.', cancel: 'Бас тарту', del: 'Өшіру',
+  up: 'Жоғары', down: 'Төмен', rm: 'Қадамды алып тастау', split: 'Кіші қадамдарға бөлу', merge: 'Қайта біріктіру',
+  pickCard: 'Карточка таңдаңыз', pickReward: 'Сыйлық таңдаңыз', search: 'Іздеу', nothing: 'Ештеңе табылмады',
+  custom: 'Өз карточкаңыз', customHint: 'Қадамға атау беріп, сурет таңдаңыз немесе заттың суретін түсіріңіз — мысалы, баланың тіс щеткасын. Баланың өзін суретке түсірмеңіз.',
+  label: 'Атауы', picture: 'Сурет', photo: 'Заттың суреті', rmPhoto: 'Суретті алып тастау', add: 'Қосу',
+  emptySteps: 'Әзірге қадам жоқ. Біріншісін қосыңыз.', needSteps: 'Алдымен кемінде бір қадам қосыңыз', needLabel: 'Атауын жазыңыз',
+  then: 'Содан кейін', done: 'Дайын', holdAdult: 'Ересекке арналған мәзір: басып тұрыңыз', holdShort: 'Ересекке: басып тұрыңыз',
+  holdHint: 'Ересекке арналған мәзірді ашу үшін батырманы 1 секунд басып тұрыңыз', timeUp: 'Асықпа', holdBtn: 'Батырманы 1 секунд басып тұрыңыз',
+  helpAdult: 'Ересек: көмектесіп, батырманы басыңыз', helped: 'Көмек көрсетілді — жалғастырамыз', backStep: 'Қадамға оралу',
+  inhale: 'Дем ал…', exhale: 'Дем шығар…', cont: 'Жалғастыру', adultMenu: 'Ересекке арналған мәзір', skip: 'Қадамды өткізіп жіберу', prev: 'Алдыңғы қадамға оралу',
+  voiceOn: 'Дауыс: қосулы', voiceOff: 'Дауыс: өшірулі', finish: 'Аяқтап, шығу',
+  rewardT: 'Керемет! Бәрі дайын!', rewardNow: 'Енді — сыйлық:', forAdults: 'Ересекке арналған қорытынды', stars: 'Жұлдыздар: {n}',
+  sumT: 'Қорытынды', dur: 'Уақыты', noHelp: 'Көмексіз', helpReq: 'Көмек сұрады', breaks: 'Үзіліс', skipped: 'өткізілді',
+  withHelp: 'көмекпен', alone: 'өзі', toProg: 'Прогресті көру', toHome: 'Басты бетке', saved: 'Нәтиже осы құрылғыда сақталды.',
+  progT: 'Прогресс', d7: '7 күн', d14: '14 күн', kDone: 'Аяқталды', kDoneOf: '{n} рет басталды', kInd: 'Көмексіз қадамдар',
+  kTime: 'Орташа уақыт', pp: 'пункт', vsPrev: 'алдыңғы {n} күнмен салыстырғанда', plan: 'жоспар: {n} мин', chartT: 'Күн сайынғы дербестік',
+  chartN: 'Бала көмексіз орындаған қадамдардың үлесі', lgPart: 'тәртіп аяқталмады', lgChange: 'тәртіп өзгертілді',
+  noData: 'Бұл кезеңде дерек жоқ', tipsT: 'Кеңестер', apply: 'Қолдану', notNow: 'Қазір емес',
+  noTips: 'Жаңа кеңес жоқ — бәрі жоспар бойынша.', stepsT: 'Қадамдар бойынша', tCol: 'уақыт', hCol: 'көмек',
+  needsT: 'Баланың өтініштері', mostAt: 'көбіне: {s}', histT: 'Не өзгерттік', noHist: 'Әзірге өзгеріс болған жоқ', effect: 'көмек {b} → {a}',
+  repBtn: 'Маманға арналған есеп', repHint: 'Көшіріп, кездесу алдында логопедке, дефектологқа не психологқа жіберіңіз.',
+  copy: 'Көшіру', copied: 'Көшірілді', copyFail: 'Көшіру мүмкін болмады — мәтінді белгілеп, өзіңіз көшіріңіз', close: 'Жабу',
+  splitT: '«{s}» қадамын {n} кіші қадамға бөлу', splitW: 'Соңғы {b} рет ішінде {a} рет көмек қажет болды. Суреті бар қысқа қадамдарды өз бетімен орындау оңайырақ. Әдіс — тапсырманы талдау (дәлелді тәжірибе, NCAEP 2020).',
+  mergeT: '«{s}»: кіші қадамдарды қайта біріктіру', mergeW: 'Қатарынан {a} рет көмексіз әрі уақытында орындалды. Дағды меңгерілді — артық нұсқауларды азайтып, дербестікті арттыруға болады.',
+  timeT: '«{s}» уақытын {n} минутқа дейін ұзарту', timeW: 'Бұл қадам орта есеппен {plan} мин емес, {avg} мин алады. Шынайы таймер асығыстық пен мазасыздықты азайтады.',
+  breakT: '«{s}» алдына үзіліс қосу', breakW: 'Соңғы {b} рет ішінде бала бұл қадамда {a} рет үзіліс сұрады.',
+  photoT: '«{s}»: заттың суретін қосу не қадамды бөлу', photoW: 'Соңғы {b} рет ішінде {a} рет көмек қажет болды. Нақты заттың суреті тапсырманы түсінуге көмектеседі.',
+  applied: 'Дайын — тәртіп жаңартылды', later: 'Жарайды, кейін еске саламыз',
+  chSplit: '«{s}» {n} кіші қадамға бөлінді', chMerge: '«{s}»: кіші қадамдар біріктірілді', chTime: '«{s}»: уақыт {from} → {to} мин', chBreak: '«{s}» алдына үзіліс қосылды',
+  setChild: 'Бала', nameL: 'Аты немесе лақап аты', nameH: 'Шын атын жазу міндетті емес.', avatar: 'Аватар',
+  setComfort: 'Жайлылық', calm: 'Тыныш режим', calmH: 'Бәсең түстер, анимациясыз және конфеттисіз — жарық пен қозғалысқа сезімтал балаларға.',
+  voice: 'Дыбыстық нұсқаулар', voiceH: 'Қазақша және орысша дауыс', slow: 'Баяуырақ сөйлеу', timer: 'Таймерді көрсету', timerH: 'Карточканың жиегі азаяды — қоңыраусыз, асықтырмай',
+  setData: 'Деректер және қауіпсіздік', dataWhere: 'Барлық дерек тек осы құрылғыда сақталады. Қосымша баланың шын атын, диагнозын не суретін сұрамайды және серверге ештеңе жібермейді.',
+  storageOff: 'Бұл браузер деректерді сақтамайды: бетті жапқанда өзгерістер жоғалады.',
+  backup: 'Сақтық көшірмені көшіру', restore: 'Көшірмеден қалпына келтіру', restoreH: 'Сақтық көшірме мәтінін осында қойыңыз', restoreBtn: 'Қалпына келтіру',
+  restoreOk: 'Деректер қалпына келтірілді', restoreBad: 'Бұл Qadam көшірмесіне ұқсамайды', resetDemo: 'Демо-деректерді қайтару', resetDone: 'Демо-деректер қайтарылды',
+  wipe: 'Барлық деректі өшіру', wipeQ: 'Барлық тәртіп пен тарих осы құрылғыдан өшірілсін бе?', wiped: 'Деректер өшірілді',
+  setAbout: 'Qadam туралы', disclaimer: 'Qadam диагноз қоймайды, ем тағайындамайды және маманды алмастырмайды. Кеңестер қосымшадағы бақылауларға және дәлелденген визуалды қолдау әдістеріне негізделген.',
+  evidence: 'Әдістер: визуалды қолдау, тапсырманы талдау, марапаттау — NCAEP (2020) шолуы бойынша аутизмі бар балаларға арналған дәлелді тәжірибелер.',
+  credits: 'Суреттер: Twemoji (CC-BY 4.0). Қазақша дауыс: ISSAI KazakhTTS (CC-BY 4.0), орысша: Piper Dmitri (CC0).',
+  repTitle: 'Qadam — үйдегі бақылаулар', repChild: 'Бала: {name} (лақап аты)', repPeriod: 'Кезең: {a}–{b} ({n} күн)',
+  repDone: 'аяқталғаны — {a}, барлығы — {b}', repInd: 'Көмексіз қадамдар: {p}', repTime: 'Орташа уақыт: {a} мин (жоспар {p} мин)',
+  repHard: 'Көбірек көмек керек: {l}', repSlow: 'Жоспардан ұзақ: {l}', repCh: 'Өзгерістер:', repNeeds: 'Баланың өтініштері: {l}',
+  repQ: 'Маманға сұрақтар:', repNote: 'Бұл — ата-ананың Qadam қосымшасындағы жазбалары, диагноз да, медициналық қорытынды да емес.', none: 'жоқ', minOf: '{p} мин орнына {a} мин'
+}};
+let L = 'ru';
+const t = (k, v) => { let s = T[L][k]; if (s == null) s = T.ru[k]; if (s == null) s = k; if (Array.isArray(s)) s = s[2]; if (v) for (const [a, b] of Object.entries(v)) s = s.split('{' + a + '}').join(b); return s; };
+const pl = (n, k) => { const f = T[L][k]; if (!Array.isArray(f)) return f; const a = Math.abs(n) % 100, b = a % 10; return f[a > 10 && a < 20 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2]; };
+const nf = (x, d) => { try { return Number(x).toLocaleString(L === 'kk' ? 'kk-KZ' : 'ru-RU', { maximumFractionDigits: d || 0 }); } catch (e) { return String(Math.round(x)); } };
+const pct = x => x == null ? '—' : Math.round(x * 100) + '%';
+
+/* ---------- icons ---------- */
+const UI = {
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>', edit: '<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+  chart: '<path d="M5 20V12M12 20V5M19 20v-8"/>', sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  trash: '<path d="M4 7h16M10 7V4h4v3M6.5 7l1 13h9l1-13"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/>',
+  merge: '<path d="M7 4v5a5 5 0 0 0 10 0V4M12 14v6"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', speaker: '<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>'
+};
+const ui = n => '<svg class="u" viewBox="0 0 24 24" aria-hidden="true">' + (UI[n] || '') + '</svg>';
+const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="2.5" y="17" width="7.5" height="12.5" rx="2.6" fill="var(--pri)" opacity=".42"/><rect x="12.25" y="11" width="7.5" height="18.5" rx="2.6" fill="var(--pri)" opacity=".7"/><rect x="22" y="6.5" width="7.5" height="23" rx="2.6" fill="var(--pri)"/><circle cx="25.75" cy="2.9" r="2.5" fill="var(--sun)"/></svg>';
+const ico = (e, cls, badge) => { const svg = ICONS[e]; const b = badge ? '<i class="bd">' + esc(badge) + '</i>' : ''; return '<span class="ico ' + (cls || '') + '" aria-hidden="true">' + (svg || '<span>' + esc(e) + '</span>') + b + '</span>'; };
+
+/* ---------- state ---------- */
+const KEY = 'qadam.v1';
+let storageOK = true;
+const load = () => { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { storageOK = false; return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; } };
+const touch = () => { S.touched = true; save(); };
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t2 = Math.imul(a ^ a >>> 15, 1 | a); t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2; return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296; }; }
+const newStep = (card, min) => ({ id: uid(), card: card || null, min: min || 2, subs: null, label: '', e: '', img: null });
+function mkRoutine(kind) { const tp = TPL[kind]; return { id: uid(), kind, title: null, steps: tp.steps.map(([c, m]) => newStep(c, m)), reward: tp.reward }; }
+
+function seed(lang) {
+  const st = { v: 1, lang, seedDay: todayKey(), touched: false, intro: true, demo: true, child: { name: 'Әли', av: '🦁' }, set: { calm: false, voice: true, slow: false, timer: true }, routines: [], sessions: [], changes: [], dismissed: {} };
+  const m = mkRoutine('morning'), ev = mkRoutine('evening'), dr = mkRoutine('doctor');
+  m.id = 'r_morning'; ev.id = 'r_evening'; dr.id = 'r_doctor';
+  for (const r of [m, ev, dr]) r.steps.forEach(s => { s.id = r.kind + '_' + s.card; });
+  const hands = m.steps.find(s => s.card === 'hands');
+  hands.subs = C.subs.hands.map(x => x.id);
+  st.routines = [m, ev, dr];
+  const rnd = mulberry(20261211);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const teethLate = { 5: 1, 4: 1, 3: 0, 2: 1, 1: 1 };
+  const eveTeeth = { 12: 1, 11: 0, 9: 1, 8: 0, 7: 1, 5: 0, 4: 1, 2: 0, 1: 0 };
+  for (let k = 13; k >= 1; k--) {
+    const day = addDays(today, -k), key = ymd(day);
+    if (k === 10) st.changes.push({ at: +day + 7 * 3600e3, d: key, rid: m.id, sid: hands.id, type: 'split', card: 'hands', n: 5 });
+    if (k !== 13 && k !== 6) {
+      const start = +day + (7 * 60 + 22 + Math.floor(rnd() * 20)) * 60e3;
+      const rec = (s, tsec, help, brk) => ({ sid: s.id, key: s.card, lbl: '', plan: s.min * 60, t: Math.round(tsec), help, brk: brk || 0, skip: false, subs: s.subs && !(s.card === 'hands' && k > 10) ? s.subs.length : 0 });
+      const sm = {};
+      for (const s of m.steps) sm[s.card] = s;
+      const steps = [
+        rec(sm.toilet, 80 + rnd() * 60, rnd() < 0.08 ? 1 : 0),
+        k > 10 ? rec(sm.hands, 150 + rnd() * 60, rnd() < 0.7 ? 1 : 0) : rec(sm.hands, k >= 8 ? 118 + rnd() * 24 : 92 + rnd() * 34, k >= 8 && rnd() < 0.5 ? 1 : 0),
+        rec(sm.teeth, 200 + rnd() * 70, k in teethLate ? teethLate[k] : (rnd() < 0.65 ? 1 : 0)),
+        rec(sm.dress, 335 + rnd() * 110, rnd() < 0.25 ? 1 : 0),
+        rec(sm.breakfast, 600 + rnd() * 300, 0),
+        rec(sm.shoes, 85 + rnd() * 55, rnd() < (k >= 7 ? 0.3 : 0.12) ? 1 : 0, k === 12 || k === 4 ? 1 : 0)
+      ];
+      const done = k !== 9;
+      if (!done) { steps[4].skip = true; steps[4].t = 0; steps[5].skip = true; steps[5].t = 0; steps[5].help = 0; steps[5].brk = 0; }
+      const needs = []; let tt = start;
+      steps.forEach(x => { if (x.skip) return; tt += x.t * 1000 + 12000; if (x.help) needs.push({ k: 'help', sid: x.sid, at: tt - 30000 }); if (x.brk) needs.push({ k: 'break', sid: x.sid, at: tt - 20000 }); if (x.key === 'breakfast' && rnd() < 0.4) needs.push({ k: 'water', sid: x.sid, at: tt - 200000 }); });
+      st.sessions.push({ id: 'm' + k, rid: m.id, d: key, start, end: tt, done, steps, needs });
+    }
+    if (k in eveTeeth) {
+      const start = +day + (20 * 60 + 18 + Math.floor(rnd() * 20)) * 60e3;
+      const se = {}; for (const s of ev.steps) se[s.card] = s;
+      const r2 = (s, tsec, help) => ({ sid: s.id, key: s.card, lbl: '', plan: s.min * 60, t: Math.round(tsec), help, brk: 0, skip: false, subs: 0 });
+      const steps = [r2(se.bath, 540 + rnd() * 160, rnd() < 0.3 ? 1 : 0), r2(se.teeth, 190 + rnd() * 60, eveTeeth[k]), r2(se.story, 480 + rnd() * 220, 0), r2(se.sleep, 40 + rnd() * 35, 0)];
+      const needs = []; let tt = start;
+      steps.forEach(x => { tt += x.t * 1000 + 10000; if (x.help) needs.push({ k: 'help', sid: x.sid, at: tt - 30000 }); if (x.key === 'sleep' && rnd() < 0.25) needs.push({ k: 'toilet', sid: x.sid, at: tt - 20000 }); });
+      st.sessions.push({ id: 'e' + k, rid: ev.id, d: key, start, end: tt, done: true, steps, needs });
+    }
+  }
+  return st;
+}
+
+const initLang = () => { try { return (navigator.language || '').toLowerCase().startsWith('kk') ? 'kk' : 'ru'; } catch (e) { return 'ru'; } };
+let S = load();
+if (!S || !Array.isArray(S.routines) || !Array.isArray(S.sessions)) { S = seed(initLang()); save(); }
+else if (S.demo && !S.touched && S.seedDay !== todayKey()) { const keep = {}; for (const k of ['lang', 'intro', 'child', 'set']) if (S[k] != null) keep[k] = S[k]; S = Object.assign(seed(keep.lang === 'kk' ? 'kk' : initLang()), keep); save(); }
+L = S.lang === 'kk' ? 'kk' : 'ru';
+
+/* ---------- model helpers ---------- */
+const getR = id => S.routines.find(r => r.id === id);
+const rName = r => r.title || (TPL[r.kind] ? TPL[r.kind][L] : '—');
+const rIcon = r => (TPL[r.kind] && r.kind !== 'empty') ? TPL[r.kind].e : (r.steps[0] ? stepEmoji(r.steps[0]) : '✨');
+const stepLabel = s => s.card && C.cards[s.card] ? C.cards[s.card][L] : (s.label || '—');
+const stepEmoji = s => s.card && C.cards[s.card] ? C.cards[s.card].e : (s.e || '⭐');
+const stepIcon = (s, cls) => s.img ? '<span class="ico ' + (cls || '') + '" aria-hidden="true"><img src="' + esc(s.img) + '" alt=""></span>' : ico(stepEmoji(s), cls);
+const subIcon = (sb, cls) => ico(sb.e, cls, sb.b);
+const doneToday = rid => S.sessions.some(s => s.rid === rid && s.d === todayKey() && s.done);
+const recLabel = (rec, r) => { const st = r && r.steps.find(s => s.id === rec.sid); if (st) return stepLabel(st); if (rec.key && C.cards[rec.key]) return C.cards[rec.key][L]; return rec.lbl || '—'; };
+const chLabel = c => c.card && C.cards[c.card] ? C.cards[c.card][L] : (c.label || '—');
+
+/* ---------- audio: pre-recorded clips through Web Audio (one tap unlocks it), device voice for custom cards ---------- */
+let actx = null, sources = [], token = 0;
+const bufs = {}, said = [];
+function ensureCtx() {
+  try { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === 'suspended') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) { actx = null; }
+}
+function getBuf(key, lang) {
+  const id = (lang || L) + '/' + key;
+  if (!bufs[id]) bufs[id] = fetch('audio/' + id + '.mp3').then(r => { if (!r.ok) throw new Error('no clip'); return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, no) => actx.decodeAudioData(ab, ok, no))).catch(e => { delete bufs[id]; throw e; });
+  return bufs[id];
+}
+function preload(keys) { if (!actx) return; for (const k of keys) if (k && AUD.has(k)) getBuf(k).catch(() => {}); }
+function say(keys) {
+  stopAudio(); if (!S.set.voice) return;
+  ensureCtx();
+  const my = ++token, list = keys.filter(Boolean);
+  said.push(list.join(' + ')); if (said.length > 30) said.shift();
+  if (!actx) { list.filter(k => k.indexOf('tts:') === 0).slice(0, 1).forEach(k => speakText(k.slice(4))); return; }
+  Promise.all(list.map(k => k.indexOf('tts:') === 0 ? Promise.resolve({ tts: k.slice(4) }) : AUD.has(k) ? getBuf(k).then(b => ({ b }), () => null) : Promise.resolve(null))).then(items => {
+    if (my !== token) return;
+    const rate = S.set.slow ? 0.86 : 1; let at = actx.currentTime + 0.03;
+    for (const it of items) {
+      if (!it) continue;
+      if (it.b) { try { const src = actx.createBufferSource(); src.buffer = it.b; src.playbackRate.value = rate; src.connect(actx.destination); src.start(at); sources.push(src); at += it.b.duration / rate + 0.16; } catch (e) {} }
+      else if (it.tts) { const wait = Math.max(0, (at - actx.currentTime) * 1000); setTimeout(() => { if (my === token) speakText(it.tts); }, wait); at += 1.6; }
+    }
+  });
+}
+function stopAudio() { token++; for (const x of sources) { try { x.stop(); } catch (e) {} } sources = []; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+function speakText(txt) {
+  try {
+    const ss = window.speechSynthesis; if (!ss || !txt) return;
+    const want = L === 'kk' ? 'kk' : 'ru', v = ss.getVoices().find(x => (x.lang || '').toLowerCase().indexOf(want) === 0);
+    if (!v) return;
+    const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = S.set.slow ? 0.8 : 0.95; ss.speak(u);
+  } catch (e) {}
+}
+window.__qadam = () => ({ said: said.slice(), ctx: actx ? actx.state : 'none', decoded: Object.keys(bufs).length });
+const stepKey = s => s.card ? s.card : 'tts:' + (s.label || '');
+
+/* ---------- analysis: the rules ---------- */
+function lastRecs(r, st, n) {
+  const ss = S.sessions.filter(s => s.rid === r.id).sort((a, b) => b.start - a.start), out = [];
+  for (const s of ss) { const x = s.steps.find(q => q.sid === st.id); if (x && !x.skip && x.t > 0) out.push(x); if (out.length >= n) break; }
+  return out;
+}
+const dkey = o => o.type + ':' + o.rid + ':' + o.sid;
+const isHidden = o => S.dismissed[dkey(o)] && Date.now() - S.dismissed[dkey(o)] < 7 * 864e5;
+function tipsFor(r) {
+  const out = [];
+  r.steps.forEach((st, idx) => {
+    const recs = lastRecs(r, st, 5); if (recs.length < 3) return;
+    const helpN = recs.filter(x => x.help > 0).length, rate = helpN / recs.length;
+    const avgT = mean(recs.map(x => x.t)), plan = st.min * 60, brkN = recs.filter(x => x.brk > 0).length;
+    const base = { rid: r.id, sid: st.id, s: stepLabel(st), e: stepEmoji(st), b: recs.length };
+    const hasT = st.card && C.subs[st.card];
+    if (!st.subs && rate >= 0.6) out.push(Object.assign({}, base, hasT ? { type: 'split', pr: 1, a: helpN, n: C.subs[st.card].length, ic: '✂️' } : { type: 'photo', pr: 4, a: helpN, ic: '📷' }));
+    if (st.subs) { const sr = recs.filter(x => x.subs > 0); if (sr.length >= 5 && sr.every(x => !x.help && x.t <= plan * 1.2)) out.push(Object.assign({}, base, { type: 'merge', pr: 3, a: sr.length, ic: '🌱' })); }
+    if (avgT > plan * 1.5 && !out.some(o => o.sid === st.id && o.type === 'split')) out.push(Object.assign({}, base, { type: 'time', pr: 2, avg: avgT / 60, plan: st.min, n: Math.ceil(avgT / 60), ic: '⏱️' }));
+    if (brkN / recs.length >= 0.4 && !(idx > 0 && r.steps[idx - 1].card === 'rest')) out.push(Object.assign({}, base, { type: 'break', pr: 2, a: brkN, ic: '🧘' }));
+  });
+  return out.filter(o => !isHidden(o)).sort((a, b) => a.pr - b.pr);
+}
+const allTips = () => S.routines.reduce((a, r) => a.concat(tipsFor(r)), []);
+function tipText(o) {
+  const v = { s: o.s, a: o.a, b: o.b, n: o.n, w: pl(o.n || 0, 'smallSteps'), avg: nf(o.avg || 0, 1), plan: o.plan };
+  return { h: t(o.type + 'T', v), p: t(o.type + 'W', v) };
+}
+function applyTip(o) {
+  const r = getR(o.rid); if (!r) return; const idx = r.steps.findIndex(s => s.id === o.sid); const st = r.steps[idx]; if (!st) return;
+  const log = x => S.changes.push(Object.assign({ at: Date.now(), d: todayKey(), rid: r.id, sid: st.id, card: st.card, label: st.label }, x));
+  if (o.type === 'split') { st.subs = C.subs[st.card].map(x => x.id); log({ type: 'split', n: st.subs.length }); }
+  else if (o.type === 'merge') { st.subs = null; log({ type: 'merge' }); }
+  else if (o.type === 'time') { log({ type: 'time', from: st.min, to: o.n }); st.min = o.n; }
+  else if (o.type === 'break') { r.steps.splice(idx, 0, newStep('rest', 2)); log({ type: 'break' }); }
+  else if (o.type === 'photo') { ED = r.id; go('edit'); return; }
+  touch(); toast(t('applied')); render();
+}
+function chText(c) { const v = { s: chLabel(c), n: c.n, w: pl(c.n || 0, 'steps'), from: c.from, to: c.to }; return t({ split: 'chSplit', merge: 'chMerge', time: 'chTime', break: 'chBreak' }[c.type] || 'chSplit', v); }
+function effect(c) {
+  const b = [], a = [];
+  for (const s of S.sessions) { if (s.rid !== c.rid) continue; const x = s.steps.find(q => q.sid === c.sid); if (!x || x.skip || !x.t) continue; (s.start < c.at ? b : a).push(x); }
+  if (b.length < 2 || a.length < 2) return null;
+  const hr = arr => arr.filter(x => x.help > 0).length / arr.length;
+  return { b: hr(b.slice(-5)), a: hr(a) };
+}
+function periodKeys(days, back) { const end = addDays(new Date(), -back * days); return [ymd(addDays(end, -(days - 1))), ymd(end)]; }
+const sessIn = (rid, a, b) => S.sessions.filter(s => s.rid === rid && s.d >= a && s.d <= b);
+function indep(ss) { let ex = 0, ok = 0; for (const s of ss) for (const x of s.steps) if (!x.skip && x.t > 0) { ex++; if (!x.help) ok++; } return ex ? ok / ex : null; }
+function avgDur(ss) { const d = ss.filter(s => s.done).map(s => (s.end - s.start) / 60000); return d.length ? mean(d) : null; }
+function stepStats(r, ss) {
+  return r.steps.map(st => { const recs = []; for (const s of ss) { const x = s.steps.find(q => q.sid === st.id); if (x && !x.skip && x.t > 0) recs.push(x); }
+    return { st, n: recs.length, t: recs.length ? mean(recs.map(x => x.t)) / 60 : null, h: recs.length ? recs.filter(x => x.help > 0).length / recs.length : null }; });
+}
+function needCounts(ss) {
+  const c = {}; for (const n of C.needs) c[n.id] = { n: 0, at: {} };
+  for (const s of ss) for (const x of s.needs || []) { if (!c[x.k]) continue; c[x.k].n++; c[x.k].at[x.sid] = (c[x.k].at[x.sid] || 0) + 1; }
+  return c;
+}
+
+/* ---------- report ---------- */
+function buildReport() {
+  const days = PG.days, [a, b] = periodKeys(days, 0), lines = [];
+  lines.push(t('repTitle'), t('repChild', { name: S.child.name || '—' }), t('repPeriod', { a: ddmm(a), b: ddmm(b) + '.' + b.slice(0, 4), n: days }), '');
+  const allSs = [];
+  for (const r of S.routines) {
+    const ss = sessIn(r.id, a, b); if (!ss.length) continue; allSs.push(...ss);
+    const plan = r.steps.reduce((x, s) => x + s.min, 0), st = stepStats(r, ss), dur = avgDur(ss);
+    lines.push(rName(r) + ': ' + t('repDone', { a: ss.filter(s => s.done).length, b: ss.length }));
+    lines.push('• ' + t('repInd', { p: pct(indep(ss)) }));
+    if (dur != null) lines.push('• ' + t('repTime', { a: nf(dur, 0), p: plan }));
+    const hard = st.filter(x => x.h != null && x.h >= 0.3).sort((x, y) => y.h - x.h).map(x => stepLabel(x.st) + ' — ' + pct(x.h));
+    lines.push('• ' + t('repHard', { l: hard.length ? hard.join('; ') : t('none') }));
+    const slow = st.filter(x => x.t != null && x.t > x.st.min * 1.3).map(x => stepLabel(x.st) + ' — ' + t('minOf', { a: nf(x.t, 1), p: x.st.min }));
+    if (slow.length) lines.push('• ' + t('repSlow', { l: slow.join('; ') }));
+    const ch = S.changes.filter(c => c.rid === r.id && c.d >= a && c.d <= b);
+    if (ch.length) { lines.push('• ' + t('repCh')); for (const c of ch) { const ef = effect(c); lines.push('   ' + ddmm(c.d) + ' ' + chText(c) + (ef ? ' (' + t('effect', { b: pct(ef.b), a: pct(ef.a) }) + ')' : '')); } }
+    lines.push('');
+  }
+  const nc = needCounts(allSs);
+  lines.push(t('repNeeds', { l: C.needs.map(n => n[L].toLowerCase() + ' — ' + nc[n.id].n).join(', ') }), '', t('repQ'), '1.', '2.', '', t('repNote'));
+  return lines.join('\n');
+}
+
+/* ---------- views ---------- */
+let view = 'home', lastView = '', ED = null, PG = { rid: null, days: 7 }, PK = null, CU = null, LS = null, K = null;
+const go = v => { view = v; render(); };
+
+function shell(inner) {
+  const cur = v => (view === v || (v === 'home' && (view === 'edit' || view === 'summary'))) ? ' aria-current="page"' : '';
+  return '<header class="top"><div class="logo">' + LOGO + '<span>Qadam<small>' + t('tag') + '</small></span></div>' +
+    '<button class="kidchip" data-act="tab" data-v="settings">' + ico(S.child.av) + '<span>' + esc(S.child.name || '—') + '</span></button>' +
+    '<div class="lang" role="group" aria-label="' + t('language') + '"><button data-act="lang" data-v="kk" aria-pressed="' + (L === 'kk') + '">ҚАЗ</button><button data-act="lang" data-v="ru" aria-pressed="' + (L === 'ru') + '">РУС</button></div></header>' +
+    '<main>' + inner + '</main>' +
+    '<nav class="tabs"><button data-act="tab" data-v="home"' + cur('home') + '>' + ui('list') + '<span>' + t('tabHome') + '</span></button>' +
+    '<button data-act="tab" data-v="progress"' + cur('progress') + '>' + ui('chart') + '<span>' + t('tabProg') + '</span></button>' +
+    '<button data-act="tab" data-v="settings"' + cur('settings') + '>' + ui('sliders') + '<span>' + t('tabSet') + '</span></button></nav>';
+}
+
+function vHome() {
+  const tips = allTips(); let h = '';
+  if (S.intro) {
+    const first = S.routines.find(r => r.kind === 'morning') || S.routines[0];
+    h += '<section class="card intro"><div class="intro-h"><h2>' + t('introT') + '</h2><button class="btn ghost sm" data-act="hideIntro">' + t('hide') + '</button></div>' +
+      '<ol class="how"><li><b>1</b><span>' + t('intro1') + '</span></li><li><b>2</b><span>' + t('intro2') + '</span></li><li><b>3</b><span>' + t('intro3') + '</span></li></ol>' +
+      (first ? '<p class="try">' + t('introTry') + '</p><div class="try-row"><button class="btn" data-act="tab" data-v="progress">' + ico('✨') + t('try1') + '</button><button class="btn pri" data-act="startKid" data-id="' + first.id + '">' + ui('play') + t('try2') + '</button></div>' : '') + '</section>';
+  }
+  if (tips.length) h += '<button class="tipbar" data-act="tab" data-v="progress">' + ico('✨') + '<span class="tx"><b>' + t('tipsNew', { n: tips.length }) + '</b><small>' + t('tipsNewSub') + '</small></span>' + ui('chev') + '</button>';
+  h += '<div class="sec-h"><h2>' + t('tabHome') + '</h2><button class="btn sm" data-act="newRoutine">' + ui('plus') + t('newR') + '</button></div>';
+  if (!S.routines.length) h += '<p class="card empty">' + t('emptyAll') + '</p>';
+  h += '<div class="rlist">' + S.routines.map(r => {
+    const did = doneToday(r.id), mins = r.steps.reduce((a, s) => a + s.min, 0), rw = C.cards[r.reward] || C.cards.star;
+    return '<article class="card rcard"><div class="rhead">' + ico(rIcon(r)) + '<div><h3 class="rname">' + esc(rName(r)) + '</h3><div class="rmeta">' + r.steps.length + ' ' + pl(r.steps.length, 'steps') + ' · ≈ ' + mins + ' ' + t('min') + '</div></div></div>' +
+      '<ol class="strip">' + r.steps.map(s => '<li title="' + esc(stepLabel(s)) + '">' + stepIcon(s) + (s.subs ? '<i class="sb"></i>' : '') + '</li>').join('') + '<li class="sep" aria-hidden="true">→</li><li class="rw" title="' + esc(rw[L]) + '">' + ico(rw.e) + '</li></ol>' +
+      '<div class="ract"><span class="status' + (did ? ' ok' : '') + '">' + (did ? ui('check') + t('doneToday') : t('notToday')) + '</span><span class="rbtns">' +
+      '<button class="btn ghost sm" data-act="edit" data-id="' + r.id + '" aria-label="' + t('edit') + '">' + ui('edit') + '<span class="hide-s">' + t('edit') + '</span></button>' +
+      '<button class="btn pri" data-act="startKid" data-id="' + r.id + '">' + ui('play') + t('start') + '</button></span></div></article>';
+  }).join('') + '</div>';
+  if (S.demo) h += '<p class="note">' + t('sampleNote') + '</p>';
+  return h;
+}
+
+function vEdit() {
+  const r = getR(ED); if (!r) { view = 'home'; return vHome(); }
+  const rw = C.cards[r.reward] || C.cards.star;
+  return '<div class="ed"><div class="ed-top"><button class="btn ghost" data-act="tab" data-v="home">' + ui('back') + t('back') + '</button><button class="btn pri" data-act="startKid" data-id="' + r.id + '">' + ui('play') + t('start') + '</button></div>' +
+    '<label class="fld"><span>' + t('title') + '</span><input id="rtitle" maxlength="40" value="' + esc(rName(r)) + '"></label>' +
+    '<h3>' + t('stepsH') + '</h3>' +
+    (r.steps.length ? '<ol class="erows">' + r.steps.map((s, i) => {
+      const has = s.card && C.subs[s.card];
+      return '<li class="erow"><span class="en">' + (i + 1) + '</span>' + stepIcon(s) + '<div class="em"><b>' + esc(stepLabel(s)) + '</b>' + (s.subs ? '<small>' + ui('scissors') + s.subs.length + ' ' + pl(s.subs.length, 'smallSteps') + '</small>' : '') + '</div>' +
+        '<div class="emin"><button data-act="minDn" data-sid="' + s.id + '" aria-label="−1 ' + t('min') + '">−</button><span>' + s.min + ' ' + t('min') + '</span><button data-act="minUp" data-sid="' + s.id + '" aria-label="+1 ' + t('min') + '">+</button></div>' +
+        '<div class="eact">' + (has ? '<button class="ib" data-act="' + (s.subs ? 'mergeStep' : 'splitStep') + '" data-sid="' + s.id + '" title="' + (s.subs ? t('merge') : t('split')) + '" aria-label="' + (s.subs ? t('merge') : t('split')) + '">' + ui(s.subs ? 'merge' : 'scissors') + '</button>' : '') +
+        '<button class="ib" data-act="mvUp" data-sid="' + s.id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + t('up') + '">' + ui('up') + '</button>' +
+        '<button class="ib" data-act="mvDn" data-sid="' + s.id + '"' + (i === r.steps.length - 1 ? ' disabled' : '') + ' aria-label="' + t('down') + '">' + ui('down') + '</button>' +
+        '<button class="ib" data-act="rmStep" data-sid="' + s.id + '" aria-label="' + t('rm') + '">' + ui('trash') + '</button></div></li>';
+    }).join('') + '</ol>' : '<p class="card empty">' + t('emptySteps') + '</p>') +
+    '<button class="btn wide" data-act="addStep">' + ui('plus') + t('addStep') + '</button>' +
+    '<div class="rwbox"><span>' + t('reward') + '</span><div class="rwv">' + ico(rw.e) + '<b>' + esc(rw[L]) + '</b></div><button class="btn sm" data-act="pickReward">' + t('change') + '</button></div>' +
+    '<button class="btn ghost danger" data-act="delRoutine">' + ui('trash') + t('delR') + '</button></div>';
+}
+
+function vProgress() {
+  if (!S.routines.length) return '<p class="card empty">' + t('emptyAll') + '</p>';
+  let r = getR(PG.rid);
+  if (!r) { r = S.routines.find(x => S.sessions.some(s => s.rid === x.id)) || S.routines[0]; PG.rid = r.id; }
+  const days = PG.days, [a, b] = periodKeys(days, 0), [pa, pb] = periodKeys(days, 1);
+  const cur = sessIn(r.id, a, b), prev = sessIn(r.id, pa, pb), ind = indep(cur), pind = indep(prev), dur = avgDur(cur), plan = r.steps.reduce((x, s) => x + s.min, 0);
+  const delta = ind != null && pind != null ? Math.round((ind - pind) * 100) : null;
+  let h = '<div class="pt-h"><h2>' + t('progT') + '</h2><div class="chips"><button class="chip" data-act="days" data-v="7" aria-pressed="' + (days === 7) + '">' + t('d7') + '</button><button class="chip" data-act="days" data-v="14" aria-pressed="' + (days === 14) + '">' + t('d14') + '</button></div></div>';
+  h += '<div class="chips">' + S.routines.map(x => '<button class="chip" data-act="prog" data-id="' + x.id + '" aria-pressed="' + (x.id === r.id) + '">' + ico(rIcon(x)) + esc(rName(x)) + '</button>').join('') + '</div>';
+  h += '<div class="kpis"><div class="card kpi"><small>' + t('kDone') + '</small><b>' + cur.filter(s => s.done).length + '</b><i>' + t('kDoneOf', { n: cur.length, w: pl(cur.length, 'runs') }) + '</i></div>' +
+    '<div class="card kpi"><small>' + t('kInd') + '</small><b>' + pct(ind) + '</b>' + (delta != null ? '<i class="' + (delta > 0 ? 'up' : delta < 0 ? 'dn' : '') + '">' + (delta > 0 ? '▲ +' : delta < 0 ? '▼ ' : '') + delta + ' ' + t('pp') + '</i><i>' + t('vsPrev', { n: days }) + '</i>' : '') + '</div>' +
+    '<div class="card kpi"><small>' + t('kTime') + '</small><b>' + (dur != null ? nf(dur, 0) + ' ' + t('min') : '—') + '</b><i>' + t('plan', { n: plan }) + '</i></div></div>';
+  const keys = []; for (let i = days - 1; i >= 0; i--) keys.push(ymd(addDays(new Date(), -i)));
+  const chs = S.changes.filter(c => c.rid === r.id);
+  h += '<section class="card panel"><h3>' + t('chartT') + '</h3><p class="sub">' + t('chartN') + '</p>';
+  if (!cur.length) h += '<p class="empty">' + t('noData') + '</p>';
+  h += '<div class="bars' + (days > 7 ? ' d14' : '') + '">' + keys.map(k => {
+    const ss = cur.filter(s => s.d === k), v = indep(ss), mk = chs.filter(c => c.d === k), part = ss.length && ss.some(s => !s.done);
+    return '<div class="bar' + (v == null ? ' none' : '') + (part ? ' part' : '') + (k === todayKey() ? ' today' : '') + '" title="' + ddmm(k) + (v != null ? ' — ' + pct(v) : '') + '">' +
+      (mk.length ? '<b class="mk" title="' + esc(mk.map(chText).join('; ')) + '">' + ico('✂️') + '</b>' : '') +
+      '<div class="col" style="--h:' + (v == null ? 0 : Math.max(4, Math.round(v * 100))) + '%">' + (v != null ? '<em>' + Math.round(v * 100) + '</em>' : '') + '</div><span>' + +k.slice(8) + '</span></div>';
+  }).join('') + '</div><div class="legend"><span>' + ico('✂️') + t('lgChange') + '</span><span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--pri) 0 4px,var(--pri-d) 4px 6px)"></i>' + t('lgPart') + '</span></div></section>';
+  const tips = tipsFor(r);
+  h += '<section class="card panel" id="tips"><h3>' + t('tipsT') + '</h3><p class="sub"></p>' + (tips.length ? '<div class="tips">' + tips.map(o => {
+    const tx = tipText(o);
+    return '<article class="tip">' + ico(o.ic) + '<div><h4>' + esc(tx.h) + '</h4><p>' + esc(tx.p) + '</p><div class="row"><button class="btn pri sm" data-act="applyTip" data-k="' + esc(dkey(o)) + '">' + ui('check') + t('apply') + '</button><button class="btn ghost sm" data-act="hideTip" data-k="' + esc(dkey(o)) + '">' + t('notNow') + '</button></div></div></article>';
+  }).join('') + '</div>' : '<p class="sub">' + t('noTips') + '</p>') + '</section>';
+  const st = stepStats(r, cur);
+  h += '<section class="card panel"><h3>' + t('stepsT') + '</h3><p class="sub"></p><div class="srows">' + st.map(x => {
+    const tw = x.t == null ? 0 : Math.min(100, Math.round(x.t / Math.max(x.st.min * 2, 0.1) * 100)), slow = x.t != null && x.t > x.st.min * 1.5, hw = x.h == null ? 0 : Math.round(x.h * 100);
+    return '<div class="srow">' + stepIcon(x.st) + '<b>' + esc(stepLabel(x.st)) + '</b>' +
+      '<div class="meter' + (slow ? ' warn' : '') + '">' + t('tCol') + ': ' + (x.t == null ? '—' : nf(x.t, 1) + ' / ' + x.st.min + ' ' + t('min')) + '<i style="--w:' + tw + '%;--c:' + (slow ? 'var(--help)' : 'var(--pri)') + '"></i></div>' +
+      '<div class="meter' + (hw >= 50 ? ' warn' : '') + '">' + t('hCol') + ': ' + (x.h == null ? '—' : hw + '%') + '<i style="--w:' + hw + '%;--c:' + (hw >= 50 ? 'var(--help)' : 'var(--teal)') + '"></i></div></div>';
+  }).join('') + '</div></section>';
+  const nc = needCounts(cur);
+  h += '<section class="card panel"><h3>' + t('needsT') + '</h3><p class="sub"></p><div class="needrow">' + C.needs.map(n => {
+    const c = nc[n.id], top = Object.entries(c.at).sort((x, y) => y[1] - x[1])[0], ts = top && r.steps.find(s => s.id === top[0]);
+    return '<div class="nchip">' + ico(n.e) + '<span>' + esc(n[L]) + ': ' + c.n + (ts && c.n > 1 ? '<small>' + esc(t('mostAt', { s: stepLabel(ts) })) + '</small>' : '') + '</span></div>';
+  }).join('') + '</div></section>';
+  const hist = chs.slice().sort((x, y) => y.at - x.at).slice(0, 8);
+  h += '<section class="card panel"><h3>' + t('histT') + '</h3><p class="sub"></p>' + (hist.length ? '<ul class="hist">' + hist.map(c => { const ef = effect(c); return '<li><time>' + ddmm(c.d) + '</time><span>' + esc(chText(c)) + (ef ? ' · <em>' + t('effect', { b: pct(ef.b), a: pct(ef.a) }) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>' : '<p class="sub">' + t('noHist') + '</p>') + '</section>';
+  h += '<button class="repbtn" data-act="report">' + ico('📋') + '<span class="tx"><b>' + t('repBtn') + '</b><small>' + t('repHint') + '</small></span>' + ui('chev') + '</button>';
+  return h;
+}
+
+function vSettings() {
+  const sw = (k, label, hint) => '<div class="srow2"><span class="tx"><b>' + label + '</b>' + (hint ? '<small>' + hint + '</small>' : '') + '</span><button class="sw" role="switch" aria-checked="' + !!S.set[k] + '" aria-label="' + esc(label) + '" data-act="toggle" data-k="' + k + '"></button></div>';
+  return '<div class="sets"><section class="card sgrp"><h3>' + t('setChild') + '</h3><label class="fld"><span>' + t('nameL') + '</span><input id="cname" maxlength="24" value="' + esc(S.child.name) + '"></label><p class="prose" style="margin-top:-8px">' + t('nameH') + '</p>' +
+    '<div class="fld"><span>' + t('avatar') + '</span><div class="avs">' + C.avatars.map(a => '<button data-act="avatar" data-v="' + a + '" aria-pressed="' + (S.child.av === a) + '" aria-label="' + a + '">' + ico(a) + '</button>').join('') + '</div></div></section>' +
+    '<section class="card sgrp"><h3>' + t('setComfort') + '</h3>' + sw('calm', t('calm'), t('calmH')) + sw('voice', t('voice'), t('voiceH')) + sw('slow', t('slow')) + sw('timer', t('timer'), t('timerH')) +
+    '<div class="srow2"><span class="tx"><b>' + t('language') + '</b></span><div class="lang"><button data-act="lang" data-v="kk" aria-pressed="' + (L === 'kk') + '">ҚАЗ</button><button data-act="lang" data-v="ru" aria-pressed="' + (L === 'ru') + '">РУС</button></div></div></section>' +
+    '<section class="card sgrp"><h3>' + t('setData') + '</h3><p class="prose">' + t('dataWhere') + '</p>' + (storageOK ? '' : '<p class="warnbox">' + t('storageOff') + '</p>') +
+    '<div class="btncol"><button class="btn" data-act="backup">' + ui('copy') + t('backup') + '</button><button class="btn" data-act="restore">' + t('restore') + '</button><button class="btn" data-act="resetDemo">' + t('resetDemo') + '</button><button class="btn danger" data-act="wipe">' + ui('trash') + t('wipe') + '</button></div></section>' +
+    '<section class="card sgrp"><h3>' + t('setAbout') + '</h3><p class="prose">' + t('disclaimer') + '</p><p class="prose">' + t('evidence') + '</p><p class="prose">' + t('credits') + '</p></section></div>';
+}
+
+function vSummary() {
+  const s = LS, r = s && getR(s.rid); if (!s || !r) { view = 'home'; return vHome(); }
+  const ex = s.steps.filter(x => !x.skip), ok = ex.filter(x => !x.help).length, helps = (s.needs || []).filter(x => x.k === 'help').length, brks = (s.needs || []).filter(x => x.k === 'break').length;
+  return '<div class="sum"><div class="card sum-h">' + ico(rIcon(r)) + '<div><h2>' + t('sumT') + ': ' + esc(rName(r)) + '</h2><p>' + t('dur') + ': ' + fmtMS(s.end - s.start) + ' · ' + t('noHelp') + ': ' + ok + '/' + ex.length + ' · ' + t('helpReq') + ': ' + helps + ' · ' + t('breaks') + ': ' + brks + '</p></div></div>' +
+    '<ul class="card slist">' + s.steps.map(x => { const st = r.steps.find(q => q.id === x.sid);
+      return '<li>' + (st ? stepIcon(st) : ico('⭐')) + '<b>' + esc(recLabel(x, r)) + '</b><span class="r">' + (x.skip ? '<span class="tag sk">' + t('skipped') + '</span>' : '<b>' + fmtMS(x.t * 1000) + '</b>' + (x.help ? '<span class="tag">' + t('withHelp') + '</span>' : '<span class="tag ok">' + t('alone') + '</span>')) + '</span></li>'; }).join('') + '</ul>' +
+    '<p class="note">' + t('saved') + '</p><div class="try-row"><button class="btn pri" data-act="tab" data-v="progress">' + ui('chart') + t('toProg') + '</button><button class="btn" data-act="tab" data-v="home">' + t('toHome') + '</button></div></div>';
+}
+
+/* ---------- child mode ---------- */
+function startKid(rid) {
+  const r = getR(rid); if (!r) return;
+  if (!r.steps.length) { toast(t('needSteps')); ED = r.id; go('edit'); return; }
+  closeSheet(); $('#toast').classList.remove('on');
+  K = { r, i: 0, sub: 0, stepStart: Date.now(), pausedMs: 0, pauseAt: null, ov: null, praise: 0,
+    sess: { id: uid(), rid: r.id, d: todayKey(), start: Date.now(), end: null, done: false, needs: [],
+      steps: r.steps.map(s => ({ sid: s.id, key: s.card, lbl: s.card ? '' : s.label, plan: s.min * 60, t: 0, help: 0, brk: 0, skip: false, subs: s.subs ? s.subs.length : 0 })) } };
+  view = 'child'; render(); ensureCtx();
+  const pre = ['p_start', 'p_praise', 'p_praise2', 'p_alldone', 'p_reward', 'p_breakover', r.reward].concat(C.needs.map(n => 'need_' + n.id));
+  r.steps.forEach(x => { pre.push(x.card); (x.subs || []).forEach(q => pre.push(q)); }); preload(pre);
+  const s = r.steps[0]; say(['p_start', stepKey(s), s.subs ? s.subs[0] : null]);
+  clearInterval(window.__qt); window.__qt = setInterval(tick, 250); tick();
+}
+const elapsed = () => Date.now() - K.stepStart - K.pausedMs - (K.pauseAt ? Date.now() - K.pauseAt : 0);
+function tick() {
+  if (!K || view !== 'child') return;
+  const s = K.r.steps[K.i]; if (!s) return;
+  const plan = s.min * 60000, el = elapsed(), f = Math.max(0, 1 - el / plan);
+  const fill = document.querySelector('.tfill'); if (fill) { fill.style.strokeDasharray = (f * 100).toFixed(2) + ' 100'; fill.style.opacity = S.set.timer && f > 0 ? 1 : 0; }
+  const card = document.querySelector('.bigcard'); if (card) card.classList.toggle('over', S.set.timer && f === 0);
+  const tx = document.getElementById('ktime'); if (tx) tx.textContent = f > 0 ? fmtMS(plan - el) : t('timeUp');
+}
+function vChild() {
+  const r = K.r, s = r.steps[K.i], subs = s.subs ? s.subs.map(id => SUB[id]).filter(Boolean) : null, sb = subs ? subs[K.sub] : null;
+  const label = sb ? sb[L] : stepLabel(s), stars = K.sess.steps.filter((x, i) => i < K.i && !x.skip).length;
+  let nx = null;
+  if (subs && K.sub < subs.length - 1) { const q = subs[K.sub + 1]; nx = { i: subIcon(q), l: q[L] }; }
+  else if (r.steps[K.i + 1]) { const q = r.steps[K.i + 1]; nx = { i: stepIcon(q), l: stepLabel(q) }; }
+  else { const rw = C.cards[r.reward] || C.cards.star; nx = { i: ico(rw.e), l: rw[L] }; }
+  return '<div class="kwrap"><header class="ktop"><button class="lock" data-hold="adult" aria-label="' + t('holdAdult') + '">' + ui('lock') + '<svg class="hring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" pathLength="100"/></svg></button><span class="lockhint">' + t('holdShort') + '</span>' +
+    '<ol class="kstrip" aria-hidden="true">' + r.steps.map((x, i) => '<li class="' + (i < K.i ? (K.sess.steps[i].skip ? '' : 'done') : i === K.i ? 'now' : '') + '">' + stepIcon(x) + '</li>').join('') + '</ol>' +
+    '<div class="stars" id="kstars" aria-label="' + esc(t('stars', { n: stars })) + '">' + ico('⭐') + '<b>' + stars + '</b></div></header>' +
+    '<main class="kmain"><section class="know">' +
+    (sb ? '<div class="ksub">' + esc(stepLabel(s)) + ' · ' + (K.sub + 1) + '/' + subs.length + '<span class="dots">' + subs.map((_, j) => '<i class="' + (j < K.sub ? 'd' : j === K.sub ? 'c' : '') + '"></i>').join('') + '</span></div>' : '') +
+    '<button class="bigcard flip" data-act="say" aria-label="' + esc(label) + '"><svg class="tring" viewBox="0 0 100 100" aria-hidden="true"><path class="trk" d="M50 3H79A18 18 0 0 1 97 21V79A18 18 0 0 1 79 97H21A18 18 0 0 1 3 79V21A18 18 0 0 1 21 3Z" pathLength="100"/><path class="tfill" d="M50 3H79A18 18 0 0 1 97 21V79A18 18 0 0 1 79 97H21A18 18 0 0 1 3 79V21A18 18 0 0 1 21 3Z" pathLength="100" stroke-dasharray="100 100"/></svg>' + (sb ? subIcon(sb) : stepIcon(s)) + '</button>' +
+    '<h1 class="klabel">' + esc(label) + '</h1>' + (S.set.timer ? '<div class="ktime" id="ktime"></div>' : '') + '</section>' +
+    '<section class="side"><button class="kdone" data-act="done">' + ui('check') + '<span>' + t('done') + '</span></button>' +
+    '<div class="then"><span class="tl">' + t('then') + '</span>' + nx.i + '<b>' + esc(nx.l) + '</b></div>' +
+    '<div class="needs">' + C.needs.map(n => '<button class="need ' + n.id + '" data-act="need" data-k="' + n.id + '">' + ico(n.e) + '<span>' + esc(n[L]) + '</span></button>').join('') + '</div></section></main></div>';
+}
+function curKeys() { const s = K.r.steps[K.i]; return s.subs ? [s.subs[K.sub]] : [stepKey(s)]; }
+function kidDone() {
+  const s = K.r.steps[K.i];
+  if (s.subs && K.sub < s.subs.length - 1) { K.sub++; renderKid(); say([s.subs[K.sub]]); return; }
+  const rec = K.sess.steps[K.i]; rec.t = Math.max(1, Math.round(elapsed() / 1000)); rec.skip = false;
+  advance(true);
+}
+function advance(praise) {
+  K.i++; K.sub = 0; K.stepStart = Date.now(); K.pausedMs = 0; K.pauseAt = null;
+  if (K.i >= K.r.steps.length) return finishKid(true);
+  renderKid();
+  const st = document.getElementById('kstars'); if (st && praise) st.classList.add('pop');
+  const s = K.r.steps[K.i]; K.praise++;
+  say([praise ? (K.praise % 2 ? 'p_praise' : 'p_praise2') : null, stepKey(s), s.subs ? s.subs[0] : null]);
+}
+function finishKid(done) {
+  clearInterval(window.__qt);
+  const sess = K.sess; sess.end = Date.now(); sess.done = done;
+  if (!done) { for (let j = K.i; j < sess.steps.length; j++) { sess.steps[j].skip = true; sess.steps[j].t = 0; } }
+  const any = sess.steps.some(x => !x.skip && x.t > 0);
+  if (any) { S.sessions.push(sess); touch(); LS = sess; }
+  if (done) { view = 'reward'; render(); const rw = K.r.reward; say(['p_alldone', 'p_reward', rw]); }
+  else { stopAudio(); K = null; view = any ? 'summary' : 'home'; render(); }
+}
+function vReward() {
+  const r = K.r, rw = C.cards[r.reward] || C.cards.star, stars = K.sess.steps.filter(x => !x.skip).length;
+  return '<div class="kwrap reward"><div class="conf" id="conf" aria-hidden="true"></div><h1>' + t('rewardT') + '</h1><div class="who">' + esc(S.child.name || '') + '</div>' +
+    '<div class="rstars" aria-label="' + esc(t('stars', { n: stars })) + '">' + Array.from({ length: stars }, () => ico('⭐')).join('') + '</div>' +
+    '<p class="rnow">' + t('rewardNow') + '</p><button class="rbig" data-act="sayReward" style="border:0">' + ico(rw.e) + '<b>' + esc(rw[L]) + '</b></button>' +
+    '<button class="btn holdbtn" data-hold="summary">' + ui('lock') + t('forAdults') + '<i class="hbar"></i></button><p class="note" style="margin:0">' + t('holdBtn') + '</p></div>';
+}
+function confetti() {
+  const box = document.getElementById('conf'); if (!box || S.set.calm || reduced()) return;
+  const cols = ['#3150cf', '#ffbf2e', '#1f7d74', '#ff8c79', '#8ea5ff'];
+  let h = ''; for (let i = 0; i < 36; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-duration:' + (2.6 + Math.random() * 2).toFixed(2) + 's;animation-delay:' + (Math.random() * 0.8).toFixed(2) + 's"></i>';
+  box.innerHTML = h;
+}
+function openNeed(k) {
+  const n = NEED[k]; if (!n || !K) return;
+  const rec = K.sess.steps[K.i];
+  K.sess.needs.push({ k, sid: rec.sid, at: Date.now() });
+  if (k === 'help') rec.help++;
+  if (k === 'break') { rec.brk++; K.pauseAt = Date.now(); }
+  K.ov = k; say(['need_' + k]);
+  let inner = '';
+  if (k === 'break') {
+    K.brEnd = Date.now() + 120000;
+    inner = '<div class="breath">' + ico('🧘') + '</div><h2 id="brtx">' + t('inhale') + '</h2><div class="bcount" id="brc">2:00</div><button class="btn pri" data-act="closeNeed" style="min-height:64px;font-size:20px;padding:0 28px">' + ui('check') + t('cont') + '</button>';
+    clearInterval(window.__qb); window.__qb = setInterval(() => { const left = K && K.brEnd ? K.brEnd - Date.now() : 0; const c = document.getElementById('brc'), x = document.getElementById('brtx'); if (c) c.textContent = fmtMS(left); if (x) x.textContent = Math.floor(Date.now() / 4000) % 2 ? t('exhale') : t('inhale'); if (left <= 0) clearInterval(window.__qb); }, 500);
+  } else {
+    inner = ico(n.e) + '<h2>' + esc(n['s' + L]) + '</h2>' + (k === 'help' ? '<p>' + t('helpAdult') + '</p>' : '') + '<button class="btn pri" data-act="closeNeed" style="min-height:64px;font-size:20px;padding:0 28px">' + ui('check') + (k === 'help' ? t('helped') : t('backStep')) + '</button>';
+  }
+  const ov = document.createElement('div'); ov.className = 'ov ' + k; ov.id = 'kov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.dataset.act = 'noop';
+  ov.innerHTML = '<div class="ovin">' + inner + '</div>'; $('#kid').appendChild(ov);
+  const b = ov.querySelector('button'); if (b) b.focus();
+}
+function closeNeed() {
+  const ov = $('#kov'); if (ov) ov.remove(); clearInterval(window.__qb);
+  if (!K) return;
+  if (K.pauseAt) { K.pausedMs += Date.now() - K.pauseAt; K.pauseAt = null; say(['p_breakover'].concat(curKeys())); }
+  K.ov = null; tick();
+}
+function renderKid() { $('#kid').innerHTML = view === 'reward' ? vReward() : vChild(); tick(); }
+function adultMenu() {
+  if (!K) return;
+  openSheet('<div class="sh-h"><h2>' + t('adultMenu') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><div class="amenu">' +
+    '<button class="btn pri" data-act="closeSheet">' + ui('play') + t('cont') + '</button>' +
+    '<button class="btn" data-act="kSkip">' + ui('chev') + t('skip') + '</button>' +
+    (K.i > 0 ? '<button class="btn" data-act="kPrev">' + ui('back') + t('prev') + '</button>' : '') +
+    '<button class="btn" data-act="kVoice">' + ui('speaker') + (S.set.voice ? t('voiceOn') : t('voiceOff')) + '</button>' +
+    '<button class="btn danger" data-act="kExit">' + ui('close') + t('finish') + '</button></div>');
+}
+
+/* ---------- sheets, toast ---------- */
+let sheetOpen = false;
+function openSheet(html) { $('#sheet').innerHTML = '<div class="sheet-back" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" data-act="noop">' + html + '</div></div>'; sheetOpen = true; const f = $('#sheet .sheet button, #sheet .sheet input'); if (f && f.tagName === 'BUTTON') f.focus(); }
+function closeSheet() { $('#sheet').innerHTML = ''; sheetOpen = false; }
+let toastT = null;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+function confirmDlg(msg, okLabel, fn) { window.__cf = fn; openSheet('<div class="dlg"><p>' + esc(msg) + '</p><div class="row"><button class="btn" data-act="closeSheet">' + t('cancel') + '</button><button class="btn pri" data-act="confirmOk">' + esc(okLabel) + '</button></div></div>'); }
+function copyText(txt) {
+  const fail = () => toast(t('copyFail'));
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => toast(t('copied')), () => { selectRep(); fail(); }); return; } } catch (e) {}
+  selectRep(); fail();
+}
+function selectRep() { const el = $('#rep'); if (!el) return; try { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) {} }
+
+function vPicker() {
+  const reward = PK.mode === 'reward', q = PK.q.trim().toLowerCase();
+  const list = Object.entries(C.cards).filter(([k, c]) => reward ? c.rw : q ? (c.ru + ' ' + c.kk).toLowerCase().indexOf(q) >= 0 : c.c === PK.cat);
+  return '<div class="sh-h"><h2>' + (reward ? t('pickReward') : t('pickCard')) + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div>' +
+    (reward ? '' : '<input class="search" id="pq" type="search" autocomplete="off" placeholder="' + t('search') + '" value="' + esc(PK.q) + '"><div class="cats">' + C.cats.map(c => '<button class="chip" data-act="cat" data-v="' + c.id + '" aria-pressed="' + (!q && PK.cat === c.id) + '">' + esc(c[L]) + '</button>').join('') + '</div>') +
+    '<div class="grid" id="pgrid">' + pickGrid(list) + '</div>' + (reward ? '' : '<button class="btn wide" data-act="custom">' + ui('camera') + t('custom') + '</button>');
+}
+const pickGrid = list => list.map(([k, c]) => '<button class="gcard" data-act="pick" data-v="' + k + '">' + ico(c.e) + '<span>' + esc(c[L]) + '</span></button>').join('') || '<p class="empty">' + t('nothing') + '</p>';
+function vCustom() {
+  return '<div class="sh-h"><h2>' + t('custom') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><p class="hint">' + t('customHint') + '</p>' +
+    '<label class="fld"><span>' + t('label') + '</span><input id="cl" maxlength="30" value="' + esc(CU.label) + '"></label>' +
+    '<div class="fld"><span>' + t('picture') + '</span><div class="emogrid">' + C.custom.map(e => '<button class="eb" data-act="cuEmo" data-v="' + e + '" aria-pressed="' + (!CU.img && CU.e === e) + '" aria-label="' + e + '">' + ico(e) + '</button>').join('') + '</div></div>' +
+    '<label class="btn photo">' + ui('camera') + t('photo') + '<input type="file" accept="image/*" id="cphoto" hidden></label>' +
+    (CU.img ? '<div class="pv"><img src="' + esc(CU.img) + '" alt=""><button class="btn ghost" data-act="cuNoImg">' + t('rmPhoto') + '</button></div>' : '') +
+    '<button class="btn pri wide" data-act="cuAdd">' + ui('plus') + t('add') + '</button>';
+}
+function readImg(file) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+    const m = Math.min(im.width, im.height), side = Math.min(320, m), c = document.createElement('canvas'); c.width = c.height = side;
+    c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, side, side); res(c.toDataURL('image/jpeg', 0.82)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
+
+/* ---------- render ---------- */
+function render() {
+  document.documentElement.lang = L === 'kk' ? 'kk' : 'ru';
+  document.documentElement.classList.toggle('calm', !!S.set.calm);
+  document.body.classList.toggle('kidmode', view === 'child' || view === 'reward');
+  const app = $('#app'), kid = $('#kid');
+  if (view === 'child' || view === 'reward') { app.hidden = true; kid.hidden = false; renderKid(); if (view === 'reward') confetti(); lastView = view; return; }
+  kid.hidden = true; kid.innerHTML = ''; app.hidden = false;
+  const y = lastView === view ? window.scrollY : 0;
+  const body = view === 'edit' ? vEdit() : view === 'progress' ? vProgress() : view === 'settings' ? vSettings() : view === 'summary' ? vSummary() : vHome();
+  app.innerHTML = shell(body);
+  window.scrollTo(0, y); lastView = view;
+}
+
+/* ---------- actions ---------- */
+function act(a, el) {
+  const id = el.dataset.id, v = el.dataset.v, sid = el.dataset.sid;
+  const r = ED ? getR(ED) : null, st = r && sid ? r.steps.find(s => s.id === sid) : null;
+  switch (a) {
+    case 'noop': return;
+    case 'tab': closeSheet(); if (v === 'progress' && view === 'progress') return; go(v); return;
+    case 'lang': L = v === 'kk' ? 'kk' : 'ru'; S.lang = L; save(); if (sheetOpen && PK) { $('#sheet .sheet').innerHTML = vPicker(); } render(); return;
+    case 'hideIntro': S.intro = false; save(); render(); return;
+    case 'startKid': startKid(id); return;
+    case 'edit': ED = id; go('edit'); return;
+    case 'newRoutine': openSheet('<div class="sh-h"><h2>' + t('chooseT') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><p class="hint">' + t('tplHint') + '</p><div class="tpls">' +
+      Object.keys(TPL).map(k => '<button class="tplb" data-act="tpl" data-v="' + k + '"><b>' + ico(TPL[k].e) + esc(TPL[k][L]) + '</b>' + (TPL[k].steps.length ? '<span class="mini">' + TPL[k].steps.map(x => ico(C.cards[x[0]].e)).join('') + '</span>' : '') + '</button>').join('') + '</div>'); return;
+    case 'tpl': { const nr = mkRoutine(v); S.routines.push(nr); touch(); closeSheet(); ED = nr.id; go('edit'); return; }
+    case 'minUp': if (st) { st.min = Math.min(60, st.min + 1); touch(); render(); } return;
+    case 'minDn': if (st) { st.min = Math.max(1, st.min - 1); touch(); render(); } return;
+    case 'mvUp': case 'mvDn': if (st) { const i = r.steps.indexOf(st), j = a === 'mvUp' ? i - 1 : i + 1; if (j >= 0 && j < r.steps.length) { r.steps.splice(i, 1); r.steps.splice(j, 0, st); touch(); render(); } } return;
+    case 'rmStep': if (st) { r.steps.splice(r.steps.indexOf(st), 1); touch(); render(); } return;
+    case 'splitStep': if (st && C.subs[st.card]) { st.subs = C.subs[st.card].map(x => x.id); S.changes.push({ at: Date.now(), d: todayKey(), rid: r.id, sid: st.id, card: st.card, type: 'split', n: st.subs.length }); touch(); render(); } return;
+    case 'mergeStep': if (st) { st.subs = null; S.changes.push({ at: Date.now(), d: todayKey(), rid: r.id, sid: st.id, card: st.card, type: 'merge' }); touch(); render(); } return;
+    case 'addStep': PK = { mode: 'step', cat: 'hyg', q: '' }; openSheet(vPicker()); return;
+    case 'pickReward': PK = { mode: 'reward', cat: 'play', q: '' }; openSheet(vPicker()); return;
+    case 'cat': PK.cat = v; PK.q = ''; $('#sheet .sheet').innerHTML = vPicker(); return;
+    case 'pick': if (!r) return; if (PK.mode === 'reward') r.reward = v; else r.steps.push(newStep(v, v === 'breakfast' || v === 'lunch' || v === 'dinner' || v === 'bath' || v === 'story' ? 10 : 2)); touch(); closeSheet(); render(); if (PK.mode !== 'reward') setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30); return;
+    case 'custom': CU = { label: '', e: C.custom[0], img: null }; $('#sheet .sheet').innerHTML = vCustom(); return;
+    case 'cuEmo': CU.label = ($('#cl') || {}).value || CU.label; CU.e = v; CU.img = null; $('#sheet .sheet').innerHTML = vCustom(); return;
+    case 'cuNoImg': CU.label = ($('#cl') || {}).value || CU.label; CU.img = null; $('#sheet .sheet').innerHTML = vCustom(); return;
+    case 'cuAdd': { const lb = (($('#cl') || {}).value || '').trim(); if (!lb) { toast(t('needLabel')); return; } if (!r) return; const ns = newStep(null, 2); ns.label = lb; ns.e = CU.e; ns.img = CU.img; r.steps.push(ns); touch(); closeSheet(); render(); return; }
+    case 'delRoutine': if (!r) return; confirmDlg(t('confirmDel', { name: rName(r) }), t('del'), () => { S.routines = S.routines.filter(x => x.id !== r.id); S.sessions = S.sessions.filter(s => s.rid !== r.id); S.changes = S.changes.filter(c => c.rid !== r.id); touch(); ED = null; go('home'); }); return;
+    case 'confirmOk': { const f = window.__cf; window.__cf = null; closeSheet(); if (f) f(); return; }
+    case 'closeSheet': closeSheet(); return;
+    case 'days': PG.days = +v; render(); return;
+    case 'prog': PG.rid = id; render(); return;
+    case 'applyTip': { const o = allTips().find(x => dkey(x) === el.dataset.k); if (o) applyTip(o); return; }
+    case 'hideTip': S.dismissed[el.dataset.k] = Date.now(); touch(); toast(t('later')); render(); return;
+    case 'report': { const txt = buildReport(); window.__rep = txt; openSheet('<div class="sh-h"><h2>' + t('repBtn') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><p class="hint">' + t('repHint') + '</p><pre class="rep" id="rep">' + esc(txt) + '</pre><button class="btn pri wide" data-act="copyRep">' + ui('copy') + t('copy') + '</button>'); return; }
+    case 'copyRep': copyText(window.__rep || ''); return;
+    case 'toggle': S.set[el.dataset.k] = !S.set[el.dataset.k]; save(); render(); return;
+    case 'avatar': S.child.av = v; save(); render(); return;
+    case 'backup': { const txt = JSON.stringify(S); window.__rep = txt; openSheet('<div class="sh-h"><h2>' + t('backup') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><pre class="rep" id="rep">' + esc(txt) + '</pre><button class="btn pri wide" data-act="copyRep">' + ui('copy') + t('copy') + '</button>'); copyText(txt); return; }
+    case 'restore': openSheet('<div class="sh-h"><h2>' + t('restore') + '</h2><button class="ib" data-act="closeSheet" aria-label="' + t('close') + '">' + ui('close') + '</button></div><label class="fld"><span>' + t('restoreH') + '</span><textarea id="rst"></textarea></label><button class="btn pri wide" data-act="doRestore">' + t('restoreBtn') + '</button>'); return;
+    case 'doRestore': { try { const x = JSON.parse(($('#rst') || {}).value || ''); if (!x || !Array.isArray(x.routines) || !Array.isArray(x.sessions) || !x.child || !x.set) throw 0; x.changes = x.changes || []; x.dismissed = x.dismissed || {}; S = x; L = S.lang === 'kk' ? 'kk' : 'ru'; save(); closeSheet(); toast(t('restoreOk')); go('home'); } catch (e) { toast(t('restoreBad')); } return; }
+    case 'resetDemo': S = seed(L); save(); PG.rid = null; toast(t('resetDone')); go('home'); return;
+    case 'wipe': confirmDlg(t('wipeQ'), t('del'), () => { S = { v: 1, lang: L, intro: false, demo: false, child: { name: '', av: '🦁' }, set: { calm: false, voice: true, slow: false, timer: true }, routines: [], sessions: [], changes: [], dismissed: {} }; save(); PG.rid = null; toast(t('wiped')); go('home'); }); return;
+    case 'say': if (K) say(curKeys()); return;
+    case 'sayReward': if (K) say([K.r.reward]); return;
+    case 'done': if (K && !K.ov && Date.now() - (K.lastTap || 0) > 550) { K.lastTap = Date.now(); kidDone(); } return;
+    case 'need': if (K && !K.ov) openNeed(el.dataset.k); return;
+    case 'closeNeed': closeNeed(); return;
+    case 'kSkip': closeSheet(); if (!K) return; K.sess.steps[K.i].skip = true; K.sess.steps[K.i].t = 0; advance(false); return;
+    case 'kPrev': closeSheet(); if (!K || K.i === 0) return; K.i--; K.sub = 0; K.stepStart = Date.now(); K.pausedMs = 0; K.sess.steps[K.i].skip = false; K.sess.steps[K.i].t = 0; renderKid(); say(curKeys()); return;
+    case 'kVoice': S.set.voice = !S.set.voice; save(); if (!S.set.voice) stopAudio(); adultMenu(); return;
+    case 'kExit': closeSheet(); if (K) finishKid(false); return;
+  }
+}
+function hold(name) {
+  if (name === 'adult') adultMenu();
+  else if (name === 'summary') { stopAudio(); K = null; go('summary'); }
+}
+
+document.addEventListener('click', e => {
+  const hEl = e.target.closest('[data-hold]');
+  if (hEl) { if (e.detail === 0) hold(hEl.dataset.hold); else if (hEl.dataset.fired !== '1') toast(t('holdHint')); hEl.dataset.fired = ''; return; }
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  act(el.dataset.act, el);
+});
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('[data-hold]'); if (!h) return;
+  h.classList.add('holding'); h.dataset.fired = '';
+  const tm = setTimeout(() => { h.classList.remove('holding'); h.dataset.fired = '1'; hold(h.dataset.hold); }, 900);
+  const end = () => { clearTimeout(tm); h.classList.remove('holding'); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.removeEventListener(ev, end)); };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, end));
+});
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+document.addEventListener('change', e => {
+  const tg = e.target;
+  if (tg.id === 'rtitle') { const r = getR(ED); if (r) { const val = tg.value.trim(); r.title = val && val !== (TPL[r.kind] && TPL[r.kind][L]) ? val : null; touch(); } }
+  else if (tg.id === 'cname') { S.child.name = tg.value.trim().slice(0, 24); save(); render(); }
+  else if (tg.id === 'cphoto' && tg.files && tg.files[0]) { CU.label = ($('#cl') || {}).value || CU.label; readImg(tg.files[0]).then(d => { CU.img = d; $('#sheet .sheet').innerHTML = vCustom(); }).catch(() => {}); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'pq' && PK) { PK.q = e.target.value; const q = PK.q.trim().toLowerCase(); const list = Object.entries(C.cards).filter(([k, c]) => q ? (c.ru + ' ' + c.kk).toLowerCase().indexOf(q) >= 0 : c.c === PK.cat); $('#pgrid').innerHTML = pickGrid(list); document.querySelectorAll('#sheet .cats .chip').forEach(b => b.setAttribute('aria-pressed', String(!q && b.dataset.v === PK.cat))); }
+  else if (e.target.id === 'cl' && CU) CU.label = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (sheetOpen) { closeSheet(); return; }
+  if ($('#kov')) { closeNeed(); return; }
+  if (view === 'child') adultMenu();
+});
+window.addEventListener('storage', () => {});
+render();
+}
+</script>
+</body>
+</html>
